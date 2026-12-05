@@ -31,4 +31,6 @@ Always required when asked.
 `child_group`, `child_in_same_household`.
 
 ## Who needs it
-`zh_source_tax`: "Elterliche Sorge": shared → "Geteiltes Sorgerecht", sole → "Alleiniges Sorgerecht" (S1:child-N__parentalCareCustody).
+`zh_source_tax`: calculator question `child-N__parentalCareCustody`, question text "Elterliche Sorge", options "Geteiltes Sorgerecht" / "Alleiniges Sorgerecht": shared → "Geteiltes Sorgerecht", sole → "Alleiniges Sorgerecht" (S1:child-N__parentalCareCustody).
+
+Not to be confused with `child-N__parentalCare` (`child_has_custody`), whose question text is also "Elterliche Sorge" but whose options are "Ja" / "Nein", nor with `child-N__custody` (`child_shared_custody`), whose question text is "Geteiltes Sorgerecht" — the same words as the option label produced here. `outputs/zh_source_tax.md` names each by its calculator name.

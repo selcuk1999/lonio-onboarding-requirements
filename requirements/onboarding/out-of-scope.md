@@ -42,3 +42,18 @@ Raised in the sources and deliberately excluded, with proof. Do not build these.
   No source asks for AHV data.
 - **Affects:** no item.
 - **Sources:** challenge brief (`docs/challenge-brief.pdf`); no S1/S2/S3 unit asks for it.
+
+### X-06 — The platform shell: invitation, login, save / resume, HR view, delivery and retention
+- **Status:** excluded (provided by the Lonio platform, D-20)
+- **Context:** the first stage-5 review found that no source says how an employee reaches the form, how they
+  resume it, or how HR receives and works with the results (reports/cold-build.md, B-1). The meeting only says
+  that new employees should "give us everything once" and that HR today collects by Word / Excel and types into
+  the portals by hand (S3:T-03, S3:T-04).
+- **Reason for exclusion:** D-20 (option A): invitation of the employee, identity / login, saving and resuming a
+  draft, the HR view (list of employees, display of the consumer payloads, ticking off HR tasks), the delivery
+  channel and format of the payloads, notifications, and retention / deletion of submitted cases are Lonio
+  platform capabilities. This package specifies only the questionnaire, its logic and the data handed over; the
+  boundary is the interface in `process.md` ("Interface with the Lonio platform"). Do not build any of these here.
+- **Affects:** `process.md` (interface), `first_working_day` (pre-fill input), `outputs/hr_employer.md`,
+  `outputs/pension_fund.md`, `outputs/zh_source_tax.md` (hand-over)
+- **Sources:** S3:T-03, S3:T-04, D-20

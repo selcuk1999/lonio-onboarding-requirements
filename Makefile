@@ -1,7 +1,7 @@
 # Deterministic parts of the pipeline. The AI stages are run by Claude Code (see CLAUDE.md, /run-pipeline).
 PROCESS ?= onboarding
 
-.PHONY: ingest crawl check-claims check-model lint checks verify diff-sources
+.PHONY: ingest crawl check-claims check-model lint checks mutation verify diff-sources
 
 ## Stage 0: re-ingest all sources (crawl takes ~6 min)
 ingest: crawl
@@ -27,7 +27,10 @@ lint:
 checks:
 	python3 pipeline/checks/run_checks.py $(PROCESS) --fuzz 3000
 
-verify: check-claims check-model lint checks
+mutation:
+	python3 pipeline/checks/mutation_test.py $(PROCESS)
+
+verify: check-claims check-model lint checks mutation
 
 ## What changed in the sources since the last committed ingest?
 diff-sources:

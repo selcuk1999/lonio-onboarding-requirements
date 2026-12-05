@@ -3,7 +3,8 @@
 What is not known yet. Each entry has an **interim behaviour** that is specified in the items and outputs and
 can be built now. Resolving a question later is a contained change (the **Affects** line lists what changes).
 Origin: the gaps `G-nn` in `work/02-model/gaps.md` that no decision closes, plus points left open by a decision.
-Gaps closed by a decision are not repeated here: G-06 (D-10), G-08 (D-11), G-10 (D-19).
+Gaps closed by a decision are not repeated here: G-06 (D-10), G-08 (D-11), G-10 (D-19). G-07 is mostly closed by
+D-21; what remains is OQ-06.
 
 None of these blocks the build or blocks an employee from submitting the form.
 
@@ -39,10 +40,10 @@ None of these blocks the build or blocks an employee from submitting the form.
   screen does in that case, or if they want the partner's details too" (S3:T-34, S3:T-36) (G-03).
 - **Question for:** Pensionskasse Muster.
 - **Interim behaviour:** the partner's date of birth is asked (`spouse_date_of_birth`, D-09), so nobody is chased
-  later. `pension_civil_status` is empty, the pension mapping `S2:P-01.civil_status` is not produced, and HR gets
+  later; this is an accepted over-ask until the fund answers (D-22). `pension_civil_status` is empty, the pension mapping `S2:P-01.civil_status` is not produced, and HR gets
   `HR:task_pension_civil_status` plus `HR:partner_date_of_birth`. We never guess "Married".
 - **Affects:** `civil_status`, `pension_civil_status`, `spouse_date_of_birth`, `outputs/pension_fund.md`, `outputs/hr_employer.md`
-- **Sources:** S2:P-03.civil_status, S2:P-06.civil_status, S3:T-34, S3:T-36, D-08, D-09
+- **Sources:** S2:P-03.civil_status, S2:P-06.civil_status, S3:T-34, S3:T-36, D-08, D-09, D-22
 
 ### OQ-04 — "Separated" has no pension option
 - **Status:** open
@@ -67,26 +68,30 @@ None of these blocks the build or blocks an employee from submitting the form.
 - **Affects:** `spouse_date_of_birth`, `outputs/pension_fund.md`
 - **Sources:** S2:P-04, S2:P-05.spouse_s_date_of_birth, S2:P-07.spouse_s_date_of_birth, S3:T-32
 
-### OQ-06 — First working day changes after submission (Julia)
-- **Status:** open
+### OQ-06 — Changes after the edit window has closed, and changes HR wants to make itself
+- **Status:** open (narrowed by D-21)
 - **Context:** the first working day "moves more often than you'd think" (S3:T-24); Julia's change was not passed
-  on and the fund had a wrong insurance start (S3:T-26) (G-07). No source says how a later change reaches HR and
-  the fund.
-- **Interim behaviour:** after submission the employee and HR can still edit `first_working_day` until that day.
-  Every change recomputes `insurance_start_date`. If `insurance_start_date` changes, HR gets the task
-  "Update the pension fund registration: insurance start <old DD.MM.YYYY> → <new DD.MM.YYYY>". A general
-  change-of-data process is a later process, not onboarding.
-- **Affects:** `first_working_day`, `insurance_start_date`, `process.md` (Changes after submission)
-- **Sources:** S3:T-24, S3:T-26, S3:T-28, D-11
+  on and the fund had a wrong insurance start (S3:T-26) (G-07). D-21 now decides the main case: the employee can
+  edit any answer until the day before the first working day, the same show / required logic re-runs, and every
+  change in a consumer payload creates an HR task "Update <consumer>" with old → new values (`process.md`,
+  "Changes after submission"). Still open: what happens to a change that comes on or after the first working day
+  (including a form first submitted on or after that day), and whether HR may change answers itself.
+- **Question for:** HR (Anna) / product owner.
+- **Interim behaviour:** from the first working day on, the employee's submitted answers are read-only in the
+  form; the form offers no HR edit. A later change reaches HR outside this product, as today (S3:T-04), and HR
+  updates the consumers by hand. A general change-of-data process is a later process, not onboarding.
+- **Affects:** `process.md` (Changes after submission), `first_working_day`
+- **Sources:** S3:T-04, S3:T-24, S3:T-26, S3:T-28, D-11, D-21
 
 ### OQ-07 — Two or more children: effect on the tariff not observed
 - **Status:** open
 - **Context:** the calculator crawl only reached end states with one child (S1:withChildren,
   S1:child-N__childGroup) (G-09). It matters only if we computed the tariff ourselves, which we do not (D-16).
 - **Interim behaviour:** collect the per-child answers for every qualifying child; the zh_source_tax output lists
-  them as `child-1__...`, `child-2__...` in list order; HR enters all of them in the calculator and records its
-  result (D-16).
-- **Affects:** `children`, `outputs/zh_source_tax.md`
+  them as `child-1__...`, `child-2__...` in list order; HR enters all of them in the calculator ("Ein weiteres Kind
+  erfassen") and records its result (D-16). No requirement or scenario states the result for two or more children
+  (scenario `edge_two_children_single` checks the answers only).
+- **Affects:** `children`, `outputs/zh_source_tax.md`, `scenarios.yaml`
 - **Sources:** S1:withChildren, S1:child-N__childGroup, D-16
 
 ### OQ-08 — Final wording of the permit reminder
@@ -100,36 +105,43 @@ None of these blocks the build or blocks an employee from submitting the form.
 - **Sources:** S3:T-42, S3:T-43, D-18
 
 ### OQ-09 — Which wording of the calculator's children question is shown
-- **Status:** open (no effect on answers)
-- **Context:** `withChildren` has two wordings, "... der Person oder der Ehegatten bzw. Partner?" and "... der
-  Person?"; the trigger is not in the crawl output (S1:withChildren) (G-12). The option labels are the same.
+- **Status:** open (no effect on answers; wording observed)
+- **Context:** `withChildren` has two wordings (S1:withChildren). `questions.md` does not name the trigger (G-12),
+  but the crawled states show it: after civilStatus = "Verheiratet oder eingetragene Partnerschaft" the calculator
+  asks "Leibliche oder adoptierte Kinder der Person oder der Ehegatten bzw. Partner?" (S1:node:8); after "Ledig,
+  Geschieden, Getrennt, Verwitwet" it asks "Leibliche oder adoptierte Kinder der Person?" (S1:node:9). The option
+  labels are the same ("Ja" / "Nein"). Still not stated by any source: whether the long wording means the spouse's
+  own children must be counted.
 - **Interim behaviour:** our `children` help text includes the spouse's / partner's children for employees who
-  are married or in a registered partnership; the calculator answer ("Ja" / "Nein") is the same in both wordings.
-- **Affects:** `children`, `has_children`
-- **Sources:** S1:withChildren
+  are married or in a registered partnership (matching the long wording they get); the hand-over names the wording
+  per civil-status group (`outputs/zh_source_tax.md`, `question_de_variants`).
+- **Affects:** `children`, `has_children`, `outputs/zh_source_tax.md`
+- **Sources:** S1:withChildren, S1:node:8, S1:node:9
 
-### OQ-10 — How the pension registration is handed over
+### OQ-10 — How the pension registration reaches the fund
 - **Status:** open
 - **Context:** HR registers each employee by hand in the employer portal "Register new employee"
   (S2:P-01.breadcrumb); what happens after "Register", and whether an interface exists, is not shown (G-13).
-- **Interim behaviour:** produce per employee a fund registration sheet with exactly the portal's fields, labels
-  and formats (`DD.MM.YYYY`, option labels), plus the open HR tasks, for HR to enter by hand
-  (`outputs/pension_fund.md`).
+  How HR sees the payload is the platform's job (D-20, X-06).
+- **Interim behaviour:** the `pension_fund` payload holds exactly the portal's fields, labels and formats
+  (`DD.MM.YYYY`, option labels), in portal order, for HR to enter by hand (`outputs/pension_fund.md`).
 - **Affects:** `outputs/pension_fund.md`
-- **Sources:** S2:P-01.breadcrumb, S2:P-01.register, S3:T-04, S3:T-22
+- **Sources:** S2:P-01.breadcrumb, S2:P-01.register, S3:T-04, S3:T-22, D-20
 
 ### OQ-11 — Liechtenstein residents: confirm the "no liability" result with Anna
 - **Status:** open
 - **Context:** Anna says the Liechtenstein warehouse employee does source tax (S3:T-48); the calculator returns
   "Grundsätzlich keine Quellensteuerpflicht" for Liechtenstein residents who return daily or have at most 45
-  non-return days (S1:leaf:125, S1:leaf:216). D-02 takes the calculator result as final "with confirmation from
+  non-return days (S1:leaf:125, S1:leaf:216), and a tariff otherwise (e.g. "Tarif: A0N", S1:leaf:217). Every
+  Liechtenstein result, tariff or not, carries the second line "Unter Vorbehalt des Doppelbesteuerungsabkommens"
+  (S1:leaf:125, S1:leaf:210, S1:leaf:217). D-02 takes the calculator result as final "with confirmation from
   Anna in parallel".
 - **Question for:** Anna (HR) / the tax office.
 - **Interim behaviour:** ask all Liechtenstein calculator questions; the calculator result is final; HR sees
   `HR:liechtenstein_result_note` with the double-taxation reservation (D-02). The data collected does not change
   whatever the answer.
 - **Affects:** `daily_return_liechtenstein`, `non_return_days_over_45`, `outputs/hr_employer.md`
-- **Sources:** S3:T-48, S1:leaf:125, S1:leaf:216, S1:centerOfLife__dailyReturnToLiechtenstein, D-02
+- **Sources:** S3:T-48, S1:leaf:125, S1:leaf:210, S1:leaf:216, S1:leaf:217, S1:centerOfLife__dailyReturnToLiechtenstein, D-02
 
 ### OQ-12 — Addresses without a house number
 - **Status:** open (low risk)
@@ -139,3 +151,14 @@ None of these blocks the build or blocks an employee from submitting the form.
   number to enter "-". HR prints it as given.
 - **Affects:** `address_house_number`
 - **Sources:** S3:T-14, S3:T-16
+
+### OQ-13 — What happens to the stored answer of a question that becomes hidden
+- **Status:** open (low risk)
+- **Context:** a question that is not shown has the value `None` in every expression and is never part of a
+  payload (SPEC_FORMAT §3; every mapping reads the current values). Whether the draft that the platform saves
+  (D-20) keeps the earlier answer, e.g. to restore it if the employee changes their mind, is not stated by any
+  source or decision.
+- **Interim behaviour:** discard the stored answer as soon as the question becomes hidden (for a list entry, its
+  hidden per-child answers; removing a child removes all its answers). This keeps no data that no consumer reads.
+- **Affects:** `process.md` (Questionnaire logic), all questions with a conditional `ask_when`
+- **Sources:** D-20, D-21

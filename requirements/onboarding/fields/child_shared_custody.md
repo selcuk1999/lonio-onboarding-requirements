@@ -28,4 +28,6 @@ Always required when asked.
 `child_group`, `child_in_same_household`, `tax_civil_status`.
 
 ## Who needs it
-`zh_source_tax`: "Geteiltes Sorgerecht" Yes → "Ja", No → "Nein" (S1:child-N__custody).
+`zh_source_tax`: calculator question `child-N__custody`, question text "Geteiltes Sorgerecht", options "Ja" / "Nein": Yes → "Ja", No → "Nein" (S1:child-N__custody).
+
+Note: "Geteiltes Sorgerecht" is also an **option label** of a different calculator question, `child-N__parentalCareCustody` ("Elterliche Sorge", `child_custody_type`). Here it is the question text, and the answer is "Ja" / "Nein".

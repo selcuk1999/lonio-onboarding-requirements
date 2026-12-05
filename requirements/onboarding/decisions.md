@@ -1,7 +1,7 @@
 # Decisions — onboarding
 
 Product decisions taken by the human in stage 3 (`work/03-decisions/decisions.md`), copied with their ids.
-All 19 are `decided` and binding. Ids such as `S3-003` or `S1-090` in **Context** are claim ids
+All 22 are `decided` and binding (D-20..D-22 were taken after the first stage-5 review). Ids such as `S3-003` or `S1-090` in **Context** are claim ids
 (`work/01-claims/`); `C-nn` are conflicts and `G-nn` gaps of the model (`work/02-model/`). The **Sources:** line
 gives the source refs those claims cite, followed by the claim ids. Items list the decisions that shaped them
 in their `decisions:` key.
@@ -166,14 +166,18 @@ in their `decisions:` key.
 
 ### D-14 — Children: only those who are minors or of age in first education
 - **Status:** decided
-- **Context:** a child in group "weder noch" gives the same result as no child (S1-116; verified on all 60 crawled "weder noch" end states).
+- **Context:** a child in group "weder noch" gives the same result as no child (S1-116). Verified deterministically over the
+  crawl by `pipeline/checks/verify_d14.py`: 60 of 60 end states with child-1 = "weder noch" give the same result as the
+  twin end state with withChildren = "Nein", 0 differ, 0 without a twin. Examples from `sources/S1-zh-calculator/leaves.md`:
+  S1:leaf:63 (Tarif: A0Y) = S1:leaf:31 (A0Y); S1:leaf:86 (A0N) = S1:leaf:35 (A0N); S1:leaf:76 (C0Y) = S1:leaf:47 (C0Y);
+  S1:leaf:101 (B0Y) = S1:leaf:60 (B0Y); S1:leaf:208 (no liability, Liechtenstein) = S1:leaf:121.
 - **Options:** A) Ask only about qualifying children; `child_group` without "weder noch". B) Ask about all children as the calculator does.
 - **Recommendation:** A.
 - **Decision:** option A.
 - **Decided by:** Selcuk Taskin, 2026-12-05: accepted the recommendation (batch of 15, reviewed as a list)
 - **Reason:** no consumer needs data about other children.
 - **Affects:** `has_children`, `children`, `child_group`
-- **Sources:** S1:withChildren, S1:child-N__childGroup, S1:leaf:63, S1:leaf:76 (claims: S1-020, S1-027, S1-028, S1-029, S1-116)
+- **Sources:** S1:withChildren, S1:child-N__childGroup, S1:leaf:63, S1:leaf:31, S1:leaf:86, S1:leaf:35, S1:leaf:76, S1:leaf:47, S1:leaf:101, S1:leaf:60, S1:leaf:208, S1:leaf:121; `pipeline/checks/verify_d14.py` (60/60) (claims: S1-020, S1-027, S1-028, S1-029, S1-116)
 
 ### D-15 — Fund canton: residence canton, asked when living in Switzerland
 - **Status:** decided
@@ -235,3 +239,33 @@ in their `decisions:` key.
 - **Reason:** the calculator needs an answer to produce a result; HR keeps control of updates.
 - **Affects:** `residence_certificate_provided`, `proof_non_return_days_over_60`, `non_return_days_over_45`
 - **Sources:** S1:centerOfLife__gre1_gre2, S1:centerOfLife__gre3, S1:centerOfLife__moreThanFortyFiveNonReturnDays, S3:T-50 (claims: S1-070, S1-078, S1-086, S3-042)
+
+### D-20 — Scope boundary: the platform provides access, saving and the HR view
+- **Status:** decided
+- **Context:** Stage-5 cold-build review (reports/cold-build.md, B-1): no source says how employees reach the form, how they resume it, or how HR receives results.
+- **Options:** A) The package specifies the questionnaire and the data handed to each consumer; invitation, login, save/resume and the HR view are Lonio platform capabilities, described here only as an interface. B) Specify a minimal shell here.
+- **Recommendation:** A.
+- **Decision:** option A. Add an explicit interface section: inputs from HR (e.g. planned first working day, employee e-mail), outputs (payload per consumer + HR task list), and list the shell as out of scope.
+- **Decided by:** Selcuk Taskin, 2026-12-05, asked individually
+- **Affects:** process.md, outputs/hr_employer.md, out-of-scope.md, README.md
+- **Sources:** reports/cold-build.md B-1; S3:T-03, S3:T-04
+
+### D-21 — Edits after submission
+- **Status:** decided
+- **Context:** S3:T-24, S3:T-26 (the first working day "moves more often than you'd think"; Julia: the fund kept a wrong date). reports/cold-build.md B-2.
+- **Options:** A) Employee can edit any answer until the day before the first working day; every edit re-runs the same show/required logic; every change in a consumer payload creates an HR task "update <consumer>" showing old → new value. B) Only the first working day editable. C) Locked, HR handles changes.
+- **Recommendation:** A.
+- **Decision:** option A.
+- **Decided by:** Selcuk Taskin, 2026-12-05, asked individually
+- **Affects:** process.md, first_working_day, insurance_start_date, outputs/hr_employer.md, OQ on changes after submission
+- **Sources:** S3:T-24, S3:T-26, S3:T-28
+
+### D-22 — Registered partner's date of birth: accepted over-ask (confirms D-09)
+- **Status:** decided
+- **Context:** reports/privacy-review.md: spouse_date_of_birth is OVER-ASKED for registered partners (portal shows the field only for Married, S2:P-05; Anna does not know what the fund wants, S3:T-36).
+- **Options:** A) Keep asking provisionally, documented as a known exception until the fund answers. B) Narrow to married only.
+- **Recommendation:** A.
+- **Decision:** option A. The privacy report records it as an accepted exception tied to the open question on registered partnerships.
+- **Decided by:** Selcuk Taskin, 2026-12-05, asked individually
+- **Affects:** spouse_date_of_birth
+- **Sources:** S2:P-05.spouse_s_date_of_birth, S3:T-34, S3:T-36

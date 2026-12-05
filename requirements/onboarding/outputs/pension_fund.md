@@ -43,10 +43,11 @@ employer portal, page "Register new employee" (S2:P-01.breadcrumb, S2:P-01.form_
 says exactly which value goes into each portal field. Every portal field is required (red `*`,
 "Fields marked * are required.", S2:P-01.footer_note; error texts S2:P-06, S2:P-07).
 
-Hand-over (interim, OQ-10): for every employee the product produces a **fund registration sheet** that lists the
-portal fields below in portal order (First name, Last name, Date of birth, Canton, Insurance start date,
-Civil status, Spouse's date of birth) with the values computed here, plus the open HR tasks from
-`outputs/hr_employer.md`. HR copies them into the portal. Applies to every employee (`applies_when: true`).
+Hand-over (D-20, OQ-10): on every confirmation of the form the product hands the platform this payload, in
+portal order (First name, Last name, Date of birth, Canton, Insurance start date, Civil status, Spouse's date of
+birth), with the values computed here. HR copies them into the portal. The HR tasks that concern the
+registration are in the HR task list (`outputs/hr_employer.md`). Applies to every employee
+(`applies_when: true`).
 
 ## Mapping notes
 | Portal field (label) | Value | When mapped | Format |
@@ -66,7 +67,8 @@ Civil status, Spouse's date of birth) with the values computed here, plus the op
   `HR:partner_date_of_birth`. Never enter "Married" by guess.
 - The portal shows "Spouse's date of birth" only for Married (S2:P-05 vs S2:P-04); it is therefore mapped only
   for `married`. Whether it appears for Divorced / Widowed is not shown (OQ-05); we do not collect it for them.
-- The sheet is regenerated whenever an answer changes; a change of `first_working_day` after registration
-  changes `insurance_start_date` and creates an HR task (OQ-06).
+- The payload is recomputed on every confirmed change (D-21); if it differs from the last confirmed version, HR
+  gets the task "Update <pension fund registration>" with each changed field as old → new (e.g. a moved first
+  working day changes `insurance_start_date`, S3:T-26).
 - Examples: Lena Keller → Lena / Keller / 14.02.1991 / Zurich / 01.05.2026 / Single (S2:P-04);
   Marco Rossi → Marco / Rossi / 03.09.1985 / Bern / 01.06.2026 / Married / 22.11.1987 (S2:P-05).

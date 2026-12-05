@@ -29,20 +29,26 @@ steps:
   - id: finish
     title: "Summary and confirmation"
     show_when: "true"
-    purpose: "Summary of all answers, the permit reminder (D-18, S3:T-42) next to the first working day, and the confirmation that submits the form."
-completion: "The employee has answered every question that is shown and required (for `children`: added at least one child or ticked 'I have no such children'), has seen the summary and has clicked 'Confirm and submit'. Then the HR summary, the fund registration sheet and (if liable) the calculator answers are produced."
+    purpose: "Summary of all answers, the permit reminder (D-18, S3:T-42) on this final page, and the confirmation that submits the form."
+completion: "The employee has answered every question that is shown and required (for `children`: either added at least one child or stated explicitly that there are no such children), has seen the summary and has confirmed. Then the payloads of `hr_employer`, `pension_fund` and (if `source_tax_liable`) `zh_source_tax` are produced and handed to the platform with the HR task list (D-20)."
 ---
 
 ## Purpose
 The onboarding form asks a new employee of Muster AG for everything HR, the pension fund (Pensionskasse Muster)
 and the Zurich source-tax calculator need, once (S3:T-03). Every question is asked only of the people whose answer
-a consumer reads, and only in the granularity the consumer needs. The employee fills it in; HR receives the
-results described in `outputs/`.
+a consumer reads, and only in the granularity the consumer needs. The employee fills it in; the results are the
+consumer payloads described in `outputs/`.
+
+**What this package specifies (D-20):** the questionnaire (steps, questions, their order, visibility, required
+rules), the derived values, and the data handed to each consumer, plus the HR task list. Invitation, login,
+saving / resuming, the HR view and the delivery of the payloads are Lonio platform capabilities (out of scope,
+X-06); the boundary is the section "Interface with the Lonio platform" below.
 
 ## Steps
 The order is decided (D-17): each step only needs answers from earlier steps.
 
-1. **start** — `first_working_day`. HR may have pre-filled a planned date; the employee confirms or corrects it (D-11).
+1. **start** — `first_working_day`. If HR gave a planned date (platform input, see the interface), it is
+   pre-filled; the employee confirms or corrects it (D-11).
 2. **personal** — `first_name`, `last_name`, `date_of_birth`.
 3. **address** — `address_street`, `address_house_number`, `address_postcode`, `address_town`, `address_country`,
    then `canton` if the country is Switzerland. The country determines `lives_in_switzerland` and
@@ -54,35 +60,106 @@ The order is decided (D-17): each step only needs answers from earlier steps.
 6. **source_tax** (only if `source_tax_liable`) — `church_member`; `spouse_has_income` if married / partnered;
    `children` (list, with per-child questions); for residents of Germany `daily_return_germany` and its
    follow-ups; for residents of Liechtenstein `daily_return_liechtenstein` and its follow-up.
-7. **finish** — read-only summary of all answers, the notice `bring_permit_reminder` (if shown), and the button
-   "Confirm and submit".
+7. **finish** — read-only summary of all answers, the notice `bring_permit_reminder` (if shown; on this final
+   page, D-18), and the confirmation that submits the form.
 
-Inside a step, questions are shown in `order`. A question appears as soon as its `ask_when` becomes true and
-disappears as soon as it becomes false (re-evaluated on every answer change). A step whose `show_when` is false,
-or that has no visible question or notice, is skipped in navigation.
+## Questionnaire logic (product requirements)
+These rules follow from the format contract (`pipeline/templates/SPEC_FORMAT.md` §2–§3) and the items; build them
+exactly.
+- Inside a step, questions are shown in `order`. A question is shown exactly while its `ask_when` is true,
+  re-evaluated on every answer change. A step whose `show_when` is false, or that has no visible question or
+  notice, is skipped.
+- `required_when` is evaluated only for shown questions. The form can be submitted only when every shown
+  question whose `required_when` is true has an answer, in every visible step (also steps that became visible
+  after the employee passed them), and every `validation` rule of a shown question holds.
+- A question that is not shown has the value `None` in every expression and never appears in a payload. What
+  happens to its earlier stored answer is OQ-13 (interim: discard it).
+- `children` (type `list`): each entry gets its own per-child questions (`item_fields`), with the same rules.
+  The calculator needs a "Ja" / "Nein" for withChildren (S1:withChildren), so an untouched list is not an answer:
+  the employee must add at least one child or state explicitly that there are no such children; only then is the
+  empty list a valid answer (`has_children` = false).
+- Types and storage: `date` is a real calendar date, stored as ISO `YYYY-MM-DD` and shown as `DD.MM.YYYY`;
+  `boolean` is Yes / No; `enum` stores the option `value` and shows its `label`; `country` stores the
+  ISO 3166-1 alpha-2 code (see `README.md`, Conventions).
 
-## Navigation and saving
-- Buttons "Back" and "Next" on every step; "Next" validates the current step: every visible question whose
-  `required_when` is true must be answered (error text under the input: "Please answer this question."), and every
-  `validation` rule must hold (its `message` is shown under the input).
-- Dates are entered and displayed as `DD.MM.YYYY` and stored as ISO `YYYY-MM-DD`. A date that does not exist
-  (e.g. 31.02.2026) is rejected with "Please enter a valid date in the format DD.MM.YYYY.".
-- Answers are saved on every "Next", so the employee can leave and come back.
-- When a question becomes hidden because an earlier answer changed, its stored answer is deleted (we keep no data
-  that is not needed). For a list entry, hidden per-child questions are deleted the same way.
-- Booleans are shown as two radio buttons "Yes" / "No" with no default. Enums are shown with their `label`s, in
-  the listed order; `country` is a searchable list of country names stored as ISO 3166 alpha-2 codes.
+## Interface with the Lonio platform (D-20)
+The platform invites the employee, identifies them, saves and resumes drafts, shows HR its view and delivers the
+payloads (X-06). The questionnaire exchanges exactly this with it:
+
+**Inputs from HR (via the platform), per employee**
+| Input | Used for | Required |
+|---|---|---|
+| employee e-mail address | invitation and access, by the platform only; not a question, not in any payload | the platform's concern |
+| planned first working day (date) | pre-fill of `first_working_day`; the employee confirms or corrects it (D-11) | optional ("pre-filled by HR where available", D-11): without it the field starts empty |
+
+The questionnaire reads no other input from HR. The payloads always contain the date the employee confirmed,
+not the pre-filled one.
+
+**Outputs to the platform, per employee**
+| Output | Content | When |
+|---|---|---|
+| `hr_employer` payload | the values of `outputs/hr_employer.md` (target → value) | on every confirmation |
+| `pension_fund` payload | the values of `outputs/pension_fund.md`, in portal order | on every confirmation |
+| `zh_source_tax` payload | the values of `outputs/zh_source_tax.md`, in calculator order, each with its German question text and option label | on every confirmation, only when `source_tax_liable` |
+| HR task list | every `HR:task_...` value of the `hr_employer` payload that applies, plus the "Update <consumer>" tasks of D-21 | on every confirmation |
+
+"Confirmation" = the employee confirms the form on the `finish` step: the first submission, or a later edit
+(D-21). How the platform shows these to HR, and how HR ticks tasks off, is the platform's (X-06).
 
 ## Completion and hand-over to consumers
-On "Confirm and submit" (see `completion`):
-- `outputs/hr_employer.md`: HR summary with address, first working day, source-tax status and reason, and the open
-  HR tasks.
-- `outputs/pension_fund.md`: fund registration sheet, entered by HR in the portal (OQ-10).
+On the first confirmation (see `completion`) the three payloads and the HR task list are produced:
+- `outputs/hr_employer.md`: address, first working day, source-tax status and reason, HR tasks and notes.
+- `outputs/pension_fund.md`: the fund registration values HR enters in the portal (OQ-10).
 - `outputs/zh_source_tax.md`: only if `source_tax_liable`; the exact calculator answers HR clicks through (D-16).
 
-## Changes after submission
-Interim behaviour from OQ-06: until the first working day, the employee and HR can still change
-`first_working_day`. Every change recomputes `insurance_start_date`; if it changes, HR gets the task
-"Update the pension fund registration: insurance start <old> → <new>" (dates `DD.MM.YYYY`). Other answers are
-changed by HR on the employee's request; any change regenerates the outputs and, if a calculator answer changed,
-creates the HR task "Re-run the Zurich source-tax calculator". A general change-of-data process is a later process.
+## Changes after submission (D-21)
+- After the first submission, the employee can change **any** answer until the day before the first working day
+  (that day included).
+- A change uses the same form and the same logic: `ask_when`, `required_when`, `validation` and the derived
+  values are re-evaluated; questions that become visible and required must be answered before the change can be
+  confirmed; questions that become hidden lose their value (OQ-13). A change takes effect only when the employee
+  confirms the form again.
+- On every confirmed change, all payloads are recomputed and compared with the last confirmed version, consumer
+  by consumer and target by target. For every consumer whose payload differs, HR gets one task
+  "Update <consumer>" listing each changed target as `<target>: <old> → <new>`; a target that appears or
+  disappears is shown with "(none)" on the missing side, and a whole payload that starts or stops applying (e.g.
+  `zh_source_tax` when `source_tax_liable` changes) is listed target by target the same way. Values are shown as
+  in the payload (dates `DD.MM.YYYY`).
+  Example (Julia, S3:T-26, S3:T-28; her earlier date is assumed): first working day 01.03.2026 → 15.03.2026
+  gives an HR-records update task with `HR:first_working_day: 01.03.2026 → 15.03.2026` and a pension-fund update
+  task with `S2:P-01.insurance_start_date: 01.03.2026 → 01.04.2026`. The second task is exactly the update that
+  was missed for Julia.
+- From the first working day on, the form is read-only for the employee; what happens to later changes, and
+  whether HR may change answers itself, is open (OQ-06, interim: outside this product).
+
+## Builder defaults (not product requirements; may be changed without a decision)
+No source or decision states these. They are reasonable defaults so that the build is complete; change them
+freely, but do not change anything in the sections above.
+- **Navigation:** "Back" and "Next" on every step; "Next" checks the current step (required answers,
+  `validation`) and shows the problems under the inputs. Error text for a missing answer: "Please answer this
+  question."; for an impossible or badly formatted date: "Please enter a valid date in the format DD.MM.YYYY.".
+  The final button reads "Confirm and submit"; it re-checks all visible steps and jumps to the first problem.
+  After an answer change hides the current step, go to the next visible step.
+- **Saving:** the platform saves the draft (D-20); default: save on every "Next".
+- **Controls:** booleans as two radio buttons "Yes" / "No" without default; enums as radio buttons or a dropdown
+  with the `label`s in the listed order; `country` as a searchable list of English country names (ISO 3166-1
+  alpha-2), sorted alphabetically.
+- **Children list:** buttons "Add a child" and "Remove"; entry heading "Child 1", "Child 2", ...; the explicit
+  "none" answer is a tick-box "I have no such children", enabled only while the list is empty (adding a child
+  unticks it); no maximum number of children.
+- **Free text:** trim leading / trailing spaces; whitespace only counts as empty; maximum 100 characters.
+- **Dates:** no range or plausibility checks beyond a real calendar date (the fund portal shows none, S2
+  observation 21); in particular no rule that the date of birth is before the first working day.
+- **Summary page:** answers grouped by step title, with the question labels; booleans as "Yes" / "No"; per-child
+  answers under "Child 1", "Child 2", ...; derived values are not shown; an "Edit" link per step. The permit
+  reminder is shown at the top of the page. After confirmation: "Thank you. Your answers have been sent to HR."
+- **Re-opening after submission:** the employee sees the summary with an "Edit" link per step until the edit window
+  closes, then the summary read-only.
+- **HR tasks:** a task whose text is unchanged after a later confirmation keeps its ticked state; a new or changed
+  task is shown as open.
+- **Edit window:** measured against the `first_working_day` of the last confirmed version; time zone
+  Europe/Zurich; the window closes at 23:59 on the day before the first working day.
+- **Names of the update tasks (D-21):** "Update HR records" (`hr_employer`), "Update pension fund registration"
+  (`pension_fund`), "Update Zurich source tax: re-run the calculator" (`zh_source_tax`).
+- **Language:** employee texts in English; HR task texts in English; pension values in the portal's labels;
+  calculator values in German.

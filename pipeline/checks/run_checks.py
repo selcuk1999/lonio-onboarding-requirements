@@ -187,6 +187,12 @@ def run_scenarios():
             for t, v in expected.items():
                 if pl.get(t) != v:
                     errs.append(f"{oid} {t}: expected {v!r}, got {pl.get(t)!r}")
+        if "calculator_result" not in exp:
+            # no expected result: still replay whenever the calculator applies (completeness)
+            applies, ca, probs = calc_answers_for(res)
+            if applies:
+                r, rp = replay(ca)
+                errs += probs + rp
         if "calculator_result" in exp:
             applies, ca, probs = calc_answers_for(res)
             if exp["calculator_result"] == "not_applicable":
@@ -234,7 +240,7 @@ def random_person(rnd):
     for _ in range(12):
         res = S.fill(answers)
         changed = False
-        for q in res["asked"]:
+        for q in sorted(res["asked"]):
             f = S.items[q]
             if f.get("kind") != "question":
                 continue
@@ -243,7 +249,7 @@ def random_person(rnd):
                 for e in answers[q]:
                     for _ in range(8):
                         sub = S._fill(S.list_items(q), e, outer=res["values"], strict=False)
-                        new = [sq for sq in sub["asked"] if S.items[sq].get("kind") == "question" and sq not in e]
+                        new = [sq for sq in sorted(sub["asked"]) if S.items[sq].get("kind") == "question" and sq not in e]
                         for sq in new:
                             e[sq] = rand_value(S.items[sq], rnd); changed = True
                         if not new:
@@ -258,7 +264,7 @@ def random_person(rnd):
                     for _ in range(8):
                         sub = S._fill(S.list_items(q), e, outer=res["values"], strict=False)
                         new = False
-                        for sq in sub["asked"]:
+                        for sq in sorted(sub["asked"]):
                             if S.items[sq].get("kind") == "question" and sq not in e:
                                 e[sq] = rand_value(S.items[sq], rnd); new = True
                         if not new:

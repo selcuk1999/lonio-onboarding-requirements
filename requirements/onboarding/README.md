@@ -6,19 +6,25 @@ not need to ask anyone. If something is unknown, it is in `open-questions.md` **
 
 ## Purpose
 A new employee of Muster AG answers every question once (S3:T-03). From the answers we produce:
-- the **HR summary** (`outputs/hr_employer.md`): postal address, first working day, source-tax status and reason, open HR tasks;
-- the **pension fund registration sheet** for Pensionskasse Muster (`outputs/pension_fund.md`), in the portal's exact formats;
-- for employees liable to source tax, the **exact answers for the Zurich source-tax calculator** (`outputs/zh_source_tax.md`), in German option labels.
+- the **HR payload** (`outputs/hr_employer.md`): postal address, first working day, source-tax status and reason, and the HR task list;
+- the **pension fund payload** for Pensionskasse Muster (`outputs/pension_fund.md`), in the portal's exact formats;
+- for employees liable to source tax, the **exact answers for the Zurich source-tax calculator** (`outputs/zh_source_tax.md`): German question text and German option label per calculator question.
 
 Each question is asked only of the people whose answer some consumer reads, and only as precisely as needed.
 
+**Scope (D-20):** this package specifies the questionnaire and the data handed to each consumer. Invitation, login,
+save / resume, the HR view and the delivery of the payloads are Lonio platform capabilities (out of scope, X-06);
+the boundary is the section "Interface with the Lonio platform" in `process.md`.
+
 ## Reading order
-1. `process.md` — steps, their order and visibility, navigation, saving, completion, changes after submission.
+1. `process.md` — steps, their order and visibility, the questionnaire logic, the interface with the Lonio platform
+   (D-20), completion, changes after submission (D-21), and the **Builder defaults** (UX choices that are not
+   product requirements and may be changed without a decision).
 2. The index below, then the item files: `fields/` (questions, incl. per-child questions with `parent_list: children`),
    `derived/` (computed values, never asked), `notices/` (texts shown, nothing asked).
 3. `outputs/` — what each consumer receives, value by value.
-4. `decisions.md` (D-01..D-19, binding), `open-questions.md` (OQ-01..OQ-12, with interim behaviour),
-   `out-of-scope.md` (X-01..X-05: do not build).
+4. `decisions.md` (D-01..D-22, binding), `open-questions.md` (OQ-01..OQ-13, with interim behaviour),
+   `out-of-scope.md` (X-01..X-06: do not build).
 5. `scenarios.yaml` — acceptance tests: personas from the sources and edge cases, executable with
    `python3 pipeline/checks/run_checks.py onboarding`.
 
@@ -30,18 +36,23 @@ The format contract is `pipeline/templates/SPEC_FORMAT.md`.
   the front matter wins.
 - **Expressions** (`ask_when`, `required_when`, `compute`, mapping `value` / `when`) use the small language of
   SPEC_FORMAT §3 and must be executed as written. A question that is not shown has the value `None`; derived
-  values are `None` while the answers they need are missing. Inside a `children` entry, names refer to that entry's
-  fields first, then to top-level items.
+  values are `None` while the answers they need are missing, with one documented exception: `source_tax_liable` is
+  `false` (not `None`) for a resident who has not yet answered the tax-status questions (see its file). Inside a
+  `children` entry, names refer to that entry's fields first, then to top-level items.
 - **Visibility:** a question is shown when its `ask_when` is true (re-evaluated on every change); when it becomes
-  hidden its stored answer is deleted. `required_when` is evaluated only for shown questions.
-- **Types:** `boolean` = Yes / No radio buttons without default; `enum` = the listed `options` (show `label`, store
-  `value`); `country` = ISO 3166 alpha-2 code, shown as the country name; `date` = entered and shown as
-  `DD.MM.YYYY`, stored as ISO `YYYY-MM-DD`; `list` = repeatable group of the `item_fields`.
-- **Labels** are the exact English texts shown to the employee. Calculator values are exact German option labels;
+  hidden its value is `None` and it is in no payload (its stored answer is discarded, OQ-13 interim).
+  `required_when` is evaluated only for shown questions.
+- **Types:** `boolean` = Yes / No; `enum` = the listed `options` (show `label`, store `value`); `country` =
+  ISO 3166-1 alpha-2 code, shown as the country name; `date` = a real calendar date, entered and shown as
+  `DD.MM.YYYY`, stored as ISO `YYYY-MM-DD`; `list` = repeatable group of the `item_fields`. Controls and error
+  texts: `process.md`, Builder defaults.
+- **Labels** are the exact English texts shown to the employee. Calculator values are exact German option labels,
+  each mapping carries the verbatim German question text and all option labels (`question_de`, `options_de`);
   pension values are exact portal labels and `DD.MM.YYYY` dates.
 - **Evidence:** `S1:<question>` / `S1:leaf:<n>` = Zurich calculator (`sources/S1-zh-calculator/`),
   `S2:P-0n[.field]` = pension portal screenshot (`sources/S2-pension-portal/screens.md`), `S3:T-nn` = HR meeting turn
-  (`sources/S3-hr-meeting/turns.md`), `D-nn` = decision, `OQ-nn` = open question.
+  (`sources/S3-hr-meeting/turns.md`), `S1:node:<n>` = a crawled calculator state, `D-nn` = decision, `OQ-nn` =
+  open question. End states (`S1:leaf:<n>`) are listed with their answers in `sources/S1-zh-calculator/leaves.md`.
 - **Origin of this package:** written by the stage-4 `requirements-writer` from `work/02-model/` and
   `work/03-decisions/decisions.md`. The index tables below were generated from the item and process front matter;
   regenerate them (or update them by hand) whenever an item changes. Gates: `python3 pipeline/checks/lint.py onboarding`
@@ -56,7 +67,7 @@ The format contract is `pipeline/templates/SPEC_FORMAT.md`.
 | 4 | `family` | Family | `true` | Civil status for everybody (pension fund, S2:P-01.civil_status) and the spouse's date of birth (S2:P-05). Must come before the tax-status step because the spouse exception and the calculator branch depend on it (D-17). |
 | 5 | `tax_status` | Citizenship and permit | `lives_in_switzerland` | Decides whether the employee must answer the source-tax questions (`source_tax_liable`) before any of them is shown (S3:T-08; D-03). Skipped entirely for people living abroad, who are always liable (D-01, D-04). |
 | 6 | `source_tax` | Source tax | `source_tax_liable` | The answers the Zurich calculator needs (S3:T-12), only for liable employees (D-03): church, spouse's income, children, cross-border questions. |
-| 7 | `finish` | Summary and confirmation | `true` | Summary of all answers, the permit reminder (D-18, S3:T-42) next to the first working day, and the confirmation that submits the form. |
+| 7 | `finish` | Summary and confirmation | `true` | Summary of all answers, the permit reminder (D-18, S3:T-42) on this final page, and the confirmation that submits the form. |
 
 ## Index of questions and notices (in form order)
 | Step | Order | Id | Kind | Type | Label | Asked when (`ask_when`) | Required when | Used by |
@@ -101,7 +112,7 @@ The format contract is `pipeline/templates/SPEC_FORMAT.md`.
 ## Index of derived values (never asked)
 | Id | Type | Compute | Used by |
 |---|---|---|---|
-| [`has_children`](derived/has_children.md) | boolean | `len(children) > 0` | zh_source_tax |
+| [`has_children`](derived/has_children.md) | boolean | `None if children == None else len(children) > 0` | zh_source_tax |
 | [`insurance_start_date`](derived/insurance_start_date.md) | date | `first_working_day if day(first_working_day) == 1 else first_day_of_next_month(first_working_day)` | pension_fund |
 | [`lives_in_switzerland`](derived/lives_in_switzerland.md) | boolean | `None if address_country == None else address_country == 'CH'` | zh_source_tax, hr_employer, pension_fund, source_tax_liable, is_swiss, canton, bring_permit_reminder |
 | [`pension_civil_status`](derived/pension_civil_status.md) | enum | `{'single': 'Single', 'married': 'Married', 'divorced': 'Divorced', 'widowed': 'Widowed', 'registered_partnership': None, 'separated': None}[civil_status]` | pension_fund |
@@ -111,14 +122,15 @@ The format contract is `pipeline/templates/SPEC_FORMAT.md`.
 | [`tax_income_type`](derived/tax_income_type.md) | string | `'Erwerbseinkommen'` | zh_source_tax |
 
 ## Outputs
-| File | Consumer | Applies when | Hand-over (interim) |
+| File | Consumer | Applies when | Hand-over (D-20: payload to the platform on every confirmation) |
 |---|---|---|---|
-| [`outputs/hr_employer.md`](outputs/hr_employer.md) | HR at Muster AG | always | HR summary with tasks |
-| [`outputs/pension_fund.md`](outputs/pension_fund.md) | Pensionskasse Muster employer portal | always | registration sheet HR types into the portal (OQ-10) |
-| [`outputs/zh_source_tax.md`](outputs/zh_source_tax.md) | Zurich source-tax calculator, operated by HR | `source_tax_liable` | list of German option labels HR clicks through (D-16) |
+| [`outputs/hr_employer.md`](outputs/hr_employer.md) | HR at Muster AG | always | HR payload + HR task list (incl. "Update <consumer>" tasks after changes, D-21) |
+| [`outputs/pension_fund.md`](outputs/pension_fund.md) | Pensionskasse Muster employer portal | always | portal values in portal order; HR types them into the portal (OQ-10) |
+| [`outputs/zh_source_tax.md`](outputs/zh_source_tax.md) | Zurich source-tax calculator, operated by HR | `source_tax_liable` | per calculator question: German question text and German option label HR clicks (D-16) |
 
 ## Notes for builders
 - `has_children` and `zh_tariff_code`: D-14 and D-16 mention them. `has_children` is a derived value (at least one entry in
   `children`); `zh_tariff_code` is **not built** (D-16 option A: HR runs the calculator).
 - Nothing in `open-questions.md` blocks the build or the employee: every gap has a buildable interim behaviour,
   usually an HR task in `outputs/hr_employer.md`.
+- Everything in `process.md` "Builder defaults" is a default, not a requirement: no source or decision states it.

@@ -50,10 +50,10 @@ mappings:
   required: true
   sources: ['S3:T-12', D-16]
 - target: HR:liechtenstein_result_note
-  value: '''Lives in Liechtenstein: the calculator may return Grundsätzlich keine Quellensteuerpflicht, under the reservation of the double taxation agreement. That result is final for now (D-02); confirmation is pending (OQ-11).'''
+  value: '''Lives in Liechtenstein: every calculator result for Liechtenstein carries the reservation Unter Vorbehalt des Doppelbesteuerungsabkommens, and the result may be Grundsätzlich keine Quellensteuerpflicht. That result is final for now (D-02); confirmation is pending (OQ-11).'''
   when: residence_country_group == 'LI'
   required: true
-  sources: ['S1:centerOfLife__dailyReturnToLiechtenstein', 'S1:leaf:125', 'S3:T-48', D-02]
+  sources: ['S1:centerOfLife__dailyReturnToLiechtenstein', 'S1:leaf:125', 'S1:leaf:210', 'S1:leaf:217', 'S3:T-48', D-02]
 - target: HR:task_cross_border_followup
   value: '''Source tax was determined with documents not yet provided or with an estimate of non-return days: re-run the Zurich calculator when the document arrives or the number of non-return days changes (D-19).'''
   when: residence_certificate_provided == False or proof_non_return_days_over_60 == False or non_return_days_over_45 != None
@@ -82,10 +82,11 @@ pension fund (S3:T-22) and runs the Zurich source-tax calculator for those who a
 Today HR collects all of this by Word, Excel and email and types it into the portals by hand (S3:T-04); the form
 replaces the collecting, not HR's own steps.
 
-Hand-over (interim): an **HR summary** per employee, available to HR once the employee has submitted the form.
-It shows the values below, the fund registration sheet (`outputs/pension_fund.md`) and, for liable employees,
-the calculator answers (`outputs/zh_source_tax.md`). Every `HR:task_...` value is shown as an open task that HR
-can tick off. Applies to every employee.
+Hand-over (D-20): on every confirmation of the form (first submission and every later change, D-21) the
+product hands the platform the `hr_employer` payload below (target → value), together with the `pension_fund`
+and, for liable employees, the `zh_source_tax` payloads and the **HR task list**: every `HR:task_...` value that
+applies, plus the "Update <consumer>" tasks of D-21. How HR sees the payloads and ticks tasks off is the
+platform's (X-06; `process.md`, "Interface with the Lonio platform"). Applies to every employee.
 
 ## Mapping notes
 | HR value | Content | When |
@@ -96,12 +97,18 @@ can tick off. Applies to every employee.
 | `HR:source_tax_liable` | "Yes" / "No" | always |
 | `HR:source_tax_reason` | which part of the rule decided it (lives abroad / Swiss / C permit / spouse exception / none applies) — replaces Anna's manual check (S3:T-44) | always |
 | `HR:source_tax_next_step` | run the calculator with `outputs/zh_source_tax` (D-16) | liable |
-| `HR:liechtenstein_result_note` | the calculator may say "Grundsätzlich keine Quellensteuerpflicht" (D-02, OQ-11) | lives in Liechtenstein |
+| `HR:liechtenstein_result_note` | every Liechtenstein result carries the double-taxation reservation; it may be "Grundsätzlich keine Quellensteuerpflicht" (D-02, OQ-11) | lives in Liechtenstein |
 | `HR:task_cross_border_followup` | re-run the calculator when a document arrives or days change (D-19) | a certificate / proof answered "No", or a Liechtenstein estimate of non-return days was given |
 | `HR:task_pension_canton` | fund canton to clarify (OQ-01) | lives abroad |
 | `HR:task_pension_civil_status` | fund civil status to clarify (OQ-03, OQ-04) | registered partnership or separated |
 | `HR:partner_date_of_birth` | `DD.MM.YYYY`, for the fund if it asks (D-09) | registered partnership |
 
-- If `first_working_day` is changed after submission, HR gets the task "update the fund registration" with the old
-  and the new insurance start (OQ-06; see `process.md`).
+- **Changes after submission (D-21):** every confirmed change recomputes all payloads. For every consumer whose
+  payload differs from the last confirmed version, HR gets one task "Update <consumer>" listing each changed
+  target as `<target>: <old> → <new>` (e.g. `S2:P-01.insurance_start_date: 01.03.2026 → 01.04.2026` after a
+  first-working-day change, S3:T-26). The exact rules are in `process.md`, "Changes after submission".
+- **Tasks that concern the pension fund registration:** `HR:task_pension_canton`, `HR:task_pension_civil_status`,
+  the value `HR:partner_date_of_birth`, and "Update <pension fund registration>" tasks.
+- **Permit reminder:** `notices/bring_permit_reminder` is shown to the employee because HR asked for it
+  (S3:T-42); it produces no value in this payload.
 - Source tax "liable" means "must answer the calculator" (D-03); the tax result itself comes from the calculator.

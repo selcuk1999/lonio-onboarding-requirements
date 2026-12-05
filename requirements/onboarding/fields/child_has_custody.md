@@ -28,4 +28,6 @@ Always required when asked.
 `child_group`, `child_in_same_household`, `tax_civil_status`.
 
 ## Who needs it
-`zh_source_tax`: "Elterliche Sorge" (Ja / Nein variant) (S1:child-N__parentalCare). The married group gets `child_shared_custody` instead (S1:child-N__custody).
+`zh_source_tax`: calculator question `child-N__parentalCare`, question text "Elterliche Sorge", options "Ja" / "Nein": Yes → "Ja", No → "Nein" (S1:child-N__parentalCare). The married group gets `child_shared_custody` instead (`child-N__custody`, S1:child-N__custody).
+
+Not to be confused with `child-N__parentalCareCustody` (`child_custody_type`), whose question text is also "Elterliche Sorge" but whose options are "Geteiltes Sorgerecht" / "Alleiniges Sorgerecht"; the two never appear in the same child block (this one only for a child outside the household, that one only for a child in it).

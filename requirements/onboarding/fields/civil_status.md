@@ -4,6 +4,7 @@ kind: question
 step: family
 order: 10
 label: What is your civil status?
+help: 'The pension fund needs your civil status to register you. If you pay tax at source, it also affects your tax tariff. Registered partnership and separated are listed on their own so that they are passed on correctly.'
 type: enum
 options:
 - {value: single, label: Single}
@@ -40,4 +41,5 @@ Nothing.
 - `hr_employer`: task when the fund has no matching option.
 
 ## Edge cases
-Daniel (finance) is in a registered partnership (S3:T-34); nobody knows what the fund's screen does for him (S3:T-36) → OQ-03.
+- Why the help text: the privacy review noted that "In a registered partnership" can reveal sensitive personal information. It is needed (no portal option → HR task, OQ-03; calculator groups it with married, S1:civilStatus), so the help text says why it is asked, in the consumers' terms (S2:P-03.civil_status, S1:civilStatus).
+- Daniel (finance) is in a registered partnership (S3:T-34); nobody knows what the fund's screen does for him (S3:T-36) → OQ-03.

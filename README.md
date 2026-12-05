@@ -43,7 +43,7 @@ ids, an agent can only cite "the meeting", and nobody can check it.
 
 | Source | How | Output | Ref format |
 |---|---|---|---|
-| S1 Zürich source-tax calculator | `pipeline/ingest/crawl_calculator.js`: Playwright, **exhaustive crawl** of the live Angular app (every option of every question, 1,912 states, 1,010 end states). No AI: the calculator is ground truth, so we explore it mechanically instead of letting a model guess its logic. `calculator_to_md.py` computes for each question the exact condition under which it appears (minimised boolean conditions from the crawl). | `sources/S1-zh-calculator/questions.md`, `tree.md`, `outcomes.md`, `catalog.json`, `crawl.json` | `S1:civilStatus`, `S1:leaf:171` |
+| S1 Zürich source-tax calculator | `pipeline/ingest/crawl_calculator.js`: Playwright, **exhaustive crawl** of the live Angular app (every option of every question, 1,912 states, 1,010 end states). No AI: the calculator is ground truth, so we explore it mechanically instead of letting a model guess its logic. `calculator_to_md.py` computes for each question the exact condition under which it appears (minimised boolean conditions from the crawl). | `sources/S1-zh-calculator/questions.md`, `tree.md`, `outcomes.md`, `leaves.md` (every end state), `catalog.json`, `crawl.json` | `S1:civilStatus`, `S1:leaf:171` |
 | S2 Pension portal screenshots | `portal-transcriber` agent (vision): neutral transcription, every label, option, hint and error verbatim; a second pass re-checks the record against the images | `sources/S2-pension-portal/screens.md` | `S2:P-05.spouse_s_date_of_birth` |
 | S3 HR meeting | `transcript_to_turns.py`: PDF → numbered speaker turns | `sources/S3-hr-meeting/turns.md` | `S3:T-38` |
 
@@ -97,7 +97,9 @@ Deterministic (code):
 | `lint.py` | format errors; unknown ids; `depends_on` not matching what the conditions actually read; refs that do not resolve; a calculator question neither mapped nor explicitly excluded; **a question that no consumer reads** (over-collection) |
 | `run_checks.py`: scenarios | every person from the sources (Julia, Maria, Tomás, Stefan, Daniel, Lena, Marco, ...) is filled through the form; expected derived values, asked / not asked, and consumer payloads |
 | `run_checks.py`: calculator replay | for each person liable to source tax, our answers are replayed on the crawled calculator; it must reach an end state. If not, **we ask too little** and the registration would be blocked |
-| `run_checks.py`: fuzz | thousands of random employees through the whole form: no consumer field may end up empty, the pension insurance start must be the 1st of a month, the calculator must always complete. This covers combinations nobody thought of |
+| `run_checks.py`: fuzz | thousands of random employees through the whole form: no consumer field may end up empty, the pension insurance start must be the 1st of a month, the calculator must always complete (every child is walked through the calculator's child block). This covers combinations nobody thought of |
+| `verify_d14.py` (example of a claim proven from data) | when a decision rests on a fact about the calculator, the fact is computed from the crawl instead of trusted: "a child who is neither minor nor in first education gives the same result as no child": 60 / 60 end states |
+| `mutation_test.py`: **testing the tests** | injects 10 realistic mistakes (Julia's start-date bug, Maria asked tax questions, a typo in a German label, an unmapped calculator question, a photo nobody needs, a fake citation, ...) into a copy of the requirements; every one must make a gate fail. Result: 10 / 10 caught |
 
 Independent AI reviewers (they did not write the requirements):
 

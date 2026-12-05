@@ -149,6 +149,7 @@ scenarios:
 - id: stefan_konstanz_swiss_abroad
   description: 'Stefan: Swiss, lives in Konstanz, still liable; certificate not yet provided (S3:T-48)'
   sources:
+  - S1:leaf:213
   - S3:T-48
   - S3:T-49
   - S3:T-50
@@ -487,6 +488,7 @@ scenarios:
 - id: edge_b_permit_single_with_child
   description: 'Non-Swiss, B permit, single in Zurich with a minor child in the household (sole custody): calculator result'
   sources:
+  - S1:leaf:244
   - S3:T-10
   - S3:T-38
   - S1:child-N__parentalCareCustody
@@ -567,6 +569,7 @@ scenarios:
 - id: edge_german_no_daily_return_reasonable
   description: 'German resident, no daily return although reasonable, proof of >60 days not yet provided: German tariff, HR follow-up'
   sources:
+  - S1:leaf:349
   - S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
   - S1:centerOfLife__gre3
   - D-19
@@ -776,6 +779,7 @@ scenarios:
 - id: edge_separated
   description: 'Separated, non-Swiss: no fund option (HR task), calculator group ''Ledig, ...'', no spouse questions'
   sources:
+  - S1:leaf:31
   - S1:civilStatus
   - S2:P-03.civil_status
   assumed:
@@ -846,7 +850,7 @@ scenarios:
         S1:child-1__financiallySupported: Ja
     calculator_result: 'Tarif: A1N'
 - id: edge_two_children_single
-  description: 'Single, two children: adult in first education living with both parents, minor with shared custody and alternating care (child-1, child-2)'
+  description: 'Single, two children: adult in first education living with both parents, minor with shared custody and alternating care (child-1, child-2). Checks the answers only: no result for two children was observed (OQ-07)'
   sources:
   - S1:child-N__household
   - S1:child-N__alternatingCustody
@@ -891,10 +895,10 @@ scenarios:
         S1:child-2__household: Nein
         S1:child-2__alternatingCustody: Ja
         S1:child-2__mainFinancialContributor: Anderer Elternteil
-    calculator_result: 'Tarif: H1N'
 - id: edge_married_child_elsewhere
   description: Married, minor child living elsewhere with shared custody, no alternating care (married-group question 'Geteiltes Sorgerecht')
   sources:
+  - S1:leaf:653
   - S1:child-N__custody
   - S1:child-N__alternatingCustody
   assumed:
@@ -933,6 +937,7 @@ scenarios:
 - id: edge_single_child_elsewhere_no_custody
   description: Divorced, minor child living elsewhere, no parental custody (single-group question 'Elterliche Sorge')
   sources:
+  - S1:leaf:242
   - S1:child-N__parentalCare
   assumed:
   - all personal data
@@ -997,6 +1002,7 @@ scenarios:
 - id: edge_single_child_elsewhere_alternating
   description: 'Single, minor child living elsewhere, custody and alternating care, employee is main contributor: child counts (H1)'
   sources:
+  - S1:leaf:609
   - S1:child-N__parentalCare
   - S1:child-N__alternatingCustody
   - S1:child-N__mainFinancialContributor
