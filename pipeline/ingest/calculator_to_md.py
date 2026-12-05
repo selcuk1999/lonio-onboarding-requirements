@@ -238,3 +238,11 @@ for r, ls in sorted(by_res.items()):
           "- Example path: " + " → ".join(f"{generic(q)}=“{a}”" for q, a in ex["answers"]), ""]
 (D / "outcomes.md").write_text("\n".join(o))
 print(f"{len(gq)} questions, {len(leaves)} leaves, {len(by_res)} distinct results, child blocks: {len(child_block_roots)}")
+
+# ---- leaves: every end state, citable (S1:leaf:<n>) -------------------------------
+L = ["# S1 — Zürich source-tax calculator: all end states", "",
+     "Generated. One line per end state: `S1:leaf:<n>` · the answers that lead to it · the result.",
+     "Use this to cite a result that depends on per-child answers (tree.md prints the child block once).", ""]
+for l in leaves:
+    L.append(f"- `leaf:{l['id']}` · " + " → ".join(f"{q}=“{a}”" for q, a in l["answers"]) + f" ⇒ **{l['result']}**")
+(D / "leaves.md").write_text("\n".join(L) + "\n")

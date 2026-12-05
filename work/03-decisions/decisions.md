@@ -236,3 +236,36 @@ Nothing here is decided until a human sets `**Status:** decided` in `work/03-dec
 - **Reason:** the calculator needs an answer to produce a result; HR keeps control of updates.
 - **Affects:** `residence_certificate_provided`, `proof_non_return_days_over_60`, `non_return_days_over_45`
 - **Sources:** S1-070, S1-078, S1-086, S3-042
+
+### D-20 — Scope boundary: the platform provides access, saving and the HR view
+- **Status:** decided
+- **Context:** Stage-5 cold-build review (reports/cold-build.md, B-1): no source says how employees reach the form, how they resume it, or how HR receives results.
+- **Options:** A) The package specifies the questionnaire and the data handed to each consumer; invitation, login, save/resume and the HR view are Lonio platform capabilities, described here only as an interface. B) Specify a minimal shell here.
+- **Recommendation:** A.
+- **Decision:** option A. Add an explicit interface section: inputs from HR (e.g. planned first working day, employee e-mail), outputs (payload per consumer + HR task list), and list the shell as out of scope.
+- **Decided by:** Selcuk Taskin, 2026-12-05, asked individually
+- **Affects:** process.md, outputs/hr_employer.md, out-of-scope.md, README.md
+- **Sources:** reports/cold-build.md B-1; S3:T-03, S3:T-04
+
+### D-21 — Edits after submission
+- **Status:** decided
+- **Context:** S3:T-24, S3:T-26 (the first working day "moves more often than you'd think"; Julia: the fund kept a wrong date). reports/cold-build.md B-2.
+- **Options:** A) Employee can edit any answer until the day before the first working day; every edit re-runs the same show/required logic; every change in a consumer payload creates an HR task "update <consumer>" showing old → new value. B) Only the first working day editable. C) Locked, HR handles changes.
+- **Recommendation:** A.
+- **Decision:** option A.
+- **Decided by:** Selcuk Taskin, 2026-12-05, asked individually
+- **Affects:** process.md, first_working_day, insurance_start_date, outputs/hr_employer.md, OQ on changes after submission
+- **Sources:** S3:T-24, S3:T-26, S3:T-28
+
+### D-22 — Registered partner's date of birth: accepted over-ask (confirms D-09)
+- **Status:** decided
+- **Context:** reports/privacy-review.md: spouse_date_of_birth is OVER-ASKED for registered partners (portal shows the field only for Married, S2:P-05; Anna does not know what the fund wants, S3:T-36).
+- **Options:** A) Keep asking provisionally, documented as a known exception until the fund answers. B) Narrow to married only.
+- **Recommendation:** A.
+- **Decision:** option A. The privacy report records it as an accepted exception tied to the open question on registered partnerships.
+- **Decided by:** Selcuk Taskin, 2026-12-05, asked individually
+- **Affects:** spouse_date_of_birth
+- **Sources:** S2:P-05.spouse_s_date_of_birth, S3:T-34, S3:T-36
+
+### Note on D-14 evidence
+The premise of D-14 ("a child who is neither a minor nor an adult in first education gives the same result as no child") is now verified deterministically by `pipeline/checks/verify_d14.py` over the crawl: 60 of 60 such end states give the same result as the twin end state without children, 0 differ. Cite `sources/S1-zh-calculator/leaves.md` for individual end states.

@@ -71,7 +71,7 @@ class Sources:
         for n in cat.get("nodes", []):
             self.units[f"S1:node:{n}"] = ""
         txt = ""
-        for f in ("questions.md", "tree.md"):
+        for f in ("questions.md", "tree.md", "outcomes.md", "leaves.md"):
             if (SRC / "S1-zh-calculator" / f).exists():
                 txt += (SRC / "S1-zh-calculator" / f).read_text()
         self.source_text["S1"] = txt
