@@ -219,7 +219,10 @@
     }
    ],
    "shown_when": [
-    {}
+    {
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
+    }
    ]
   },
   {
@@ -321,10 +324,14 @@
    ],
    "shown_when": [
     {
-     "child-N__childGroup": "Minderjährig"
+     "child-N__childGroup": "Minderjährig",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
     },
     {
-     "child-N__childGroup": "Volljährig und in Erstausbildung"
+     "child-N__childGroup": "Volljährig und in Erstausbildung",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
     }
    ]
   },
@@ -404,7 +411,9 @@
    "shown_when": [
     {
      "child-N__childGroup": "Minderjährig",
-     "child-N__childInSameHousehold": "Ja"
+     "child-N__childInSameHousehold": "Ja",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
     }
    ]
   },
@@ -429,7 +438,10 @@
    "shown_when": [
     {
      "child-N__childGroup": "Minderjährig",
-     "child-N__childInSameHousehold": "Nein"
+     "child-N__childInSameHousehold": "Nein",
+     "civilStatus": "Ledig, Geschieden, Getrennt, Verwitwet",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
     }
    ]
   },
@@ -454,12 +466,16 @@
    "shown_when": [
     {
      "child-N__childGroup": "Volljährig und in Erstausbildung",
-     "child-N__childInSameHousehold": "Nein"
+     "child-N__childInSameHousehold": "Nein",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
     },
     {
      "child-N__childGroup": "Volljährig und in Erstausbildung",
      "child-N__childInSameHousehold": "Ja",
-     "child-N__household": "Nein"
+     "child-N__household": "Nein",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
     }
    ]
   },
@@ -484,12 +500,16 @@
    "shown_when": [
     {
      "child-N__childGroup": "Volljährig und in Erstausbildung",
-     "child-N__childInSameHousehold": "Ja"
+     "child-N__childInSameHousehold": "Ja",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
     },
     {
      "child-N__childGroup": "Minderjährig",
      "child-N__childInSameHousehold": "Ja",
-     "child-N__parentalCareCustody": "Geteiltes Sorgerecht"
+     "child-N__parentalCareCustody": "Geteiltes Sorgerecht",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
     }
    ]
   },
@@ -514,7 +534,10 @@
    "shown_when": [
     {
      "child-N__childGroup": "Minderjährig",
-     "child-N__childInSameHousehold": "Nein"
+     "child-N__childInSameHousehold": "Nein",
+     "civilStatus": "Verheiratet oder eingetragene Partnerschaft",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
     }
    ]
   },
@@ -539,19 +562,27 @@
    "shown_when": [
     {
      "child-N__childGroup": "Minderjährig",
-     "child-N__childInSameHousehold": "Nein",
-     "child-N__custody": "Ja"
-    },
-    {
-     "child-N__childGroup": "Minderjährig",
-     "child-N__childInSameHousehold": "Nein",
-     "child-N__parentalCare": "Ja"
-    },
-    {
-     "child-N__childGroup": "Minderjährig",
      "child-N__childInSameHousehold": "Ja",
      "child-N__household": "Nein",
-     "child-N__parentalCareCustody": "Geteiltes Sorgerecht"
+     "child-N__parentalCareCustody": "Geteiltes Sorgerecht",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
+    },
+    {
+     "child-N__childGroup": "Minderjährig",
+     "child-N__childInSameHousehold": "Nein",
+     "child-N__custody": "Ja",
+     "civilStatus": "Verheiratet oder eingetragene Partnerschaft",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
+    },
+    {
+     "child-N__childGroup": "Minderjährig",
+     "child-N__childInSameHousehold": "Nein",
+     "child-N__parentalCare": "Ja",
+     "civilStatus": "Ledig, Geschieden, Getrennt, Verwitwet",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
     }
    ]
   },
@@ -577,32 +608,46 @@
     {
      "child-N__childGroup": "Volljährig und in Erstausbildung",
      "child-N__childInSameHousehold": "Ja",
-     "child-N__household": "Ja"
-    },
-    {
-     "child-N__alternatingCustody": "Ja",
-     "child-N__childGroup": "Minderjährig",
-     "child-N__childInSameHousehold": "Nein",
-     "child-N__custody": "Ja"
-    },
-    {
-     "child-N__alternatingCustody": "Ja",
-     "child-N__childGroup": "Minderjährig",
-     "child-N__childInSameHousehold": "Nein",
-     "child-N__parentalCare": "Ja"
-    },
-    {
-     "child-N__childGroup": "Minderjährig",
-     "child-N__childInSameHousehold": "Ja",
      "child-N__household": "Ja",
-     "child-N__parentalCareCustody": "Geteiltes Sorgerecht"
+     "civilStatus": "Ledig, Geschieden, Getrennt, Verwitwet",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
     },
     {
      "child-N__alternatingCustody": "Ja",
      "child-N__childGroup": "Minderjährig",
      "child-N__childInSameHousehold": "Ja",
      "child-N__household": "Nein",
-     "child-N__parentalCareCustody": "Geteiltes Sorgerecht"
+     "child-N__parentalCareCustody": "Geteiltes Sorgerecht",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
+    },
+    {
+     "child-N__alternatingCustody": "Ja",
+     "child-N__childGroup": "Minderjährig",
+     "child-N__childInSameHousehold": "Nein",
+     "child-N__custody": "Ja",
+     "civilStatus": "Verheiratet oder eingetragene Partnerschaft",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
+    },
+    {
+     "child-N__alternatingCustody": "Ja",
+     "child-N__childGroup": "Minderjährig",
+     "child-N__childInSameHousehold": "Nein",
+     "child-N__parentalCare": "Ja",
+     "civilStatus": "Ledig, Geschieden, Getrennt, Verwitwet",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
+    },
+    {
+     "child-N__childGroup": "Minderjährig",
+     "child-N__childInSameHousehold": "Ja",
+     "child-N__household": "Ja",
+     "child-N__parentalCareCustody": "Geteiltes Sorgerecht",
+     "civilStatus": "Ledig, Geschieden, Getrennt, Verwitwet",
+     "incomeType": "Erwerbseinkommen",
+     "withChildren": "Ja"
     }
    ]
   }

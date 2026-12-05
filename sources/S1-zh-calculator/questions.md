@@ -79,7 +79,7 @@ numbers them child-1, child-2, ... (one block per child, added with “Ein weite
 - **Question (verbatim):** Kind minderjährig oder volljährig und in Erstausbildung?
 - **Options (verbatim, complete):** “Minderjährig” · “Volljährig und in Erstausbildung” · “weder noch”
 - **Shown when** (computed from the crawl):
-  - always (once the preceding questions are answered)
+  - `incomeType` = “Erwerbseinkommen” AND `withChildren` = “Ja”
 
 ## `centerOfLife__dailyReturnToLiechtenstein`
 
@@ -113,8 +113,8 @@ numbers them child-1, child-2, ... (one block per child, added with “Ein weite
 - **Question (verbatim):** Wohnsitz des Kindes im selben Haushalt?
 - **Options (verbatim, complete):** “Ja” · “Nein”
 - **Shown when** (computed from the crawl):
-  - `child-N__childGroup` = “Minderjährig”
-  - `child-N__childGroup` = “Volljährig und in Erstausbildung”
+  - `child-N__childGroup` = “Minderjährig” AND `incomeType` = “Erwerbseinkommen” AND `withChildren` = “Ja”
+  - `child-N__childGroup` = “Volljährig und in Erstausbildung” AND `incomeType` = “Erwerbseinkommen” AND `withChildren` = “Ja”
 
 ## `centerOfLife__moreThanFortyFiveNonReturnDays`
 
@@ -140,7 +140,7 @@ numbers them child-1, child-2, ... (one block per child, added with “Ein weite
 - **Question (verbatim):** Elterliche Sorge
 - **Options (verbatim, complete):** “Geteiltes Sorgerecht” · “Alleiniges Sorgerecht”
 - **Shown when** (computed from the crawl):
-  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja”
+  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja” AND `incomeType` = “Erwerbseinkommen” AND `withChildren` = “Ja”
 
 ## `child-N__parentalCare`
 
@@ -148,7 +148,7 @@ numbers them child-1, child-2, ... (one block per child, added with “Ein weite
 - **Question (verbatim):** Elterliche Sorge
 - **Options (verbatim, complete):** “Ja” · “Nein”
 - **Shown when** (computed from the crawl):
-  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein”
+  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein” AND `incomeType` = “Erwerbseinkommen” AND `civilStatus` = “Ledig, Geschieden, Getrennt, Verwitwet” AND `withChildren` = “Ja”
 
 ## `child-N__financiallySupported`
 
@@ -156,8 +156,8 @@ numbers them child-1, child-2, ... (one block per child, added with “Ein weite
 - **Question (verbatim):** Wird zur Hauptsache (mehr als 50%) für den Kindsunterhalt aufgekommen?
 - **Options (verbatim, complete):** “Ja” · “Nein”
 - **Shown when** (computed from the crawl):
-  - `child-N__childGroup` = “Volljährig und in Erstausbildung” AND `child-N__childInSameHousehold` = “Nein”
-  - `child-N__childGroup` = “Volljährig und in Erstausbildung” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__household` = “Nein”
+  - `child-N__childGroup` = “Volljährig und in Erstausbildung” AND `child-N__childInSameHousehold` = “Nein” AND `incomeType` = “Erwerbseinkommen” AND `withChildren` = “Ja”
+  - `child-N__childGroup` = “Volljährig und in Erstausbildung” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__household` = “Nein” AND `incomeType` = “Erwerbseinkommen” AND `withChildren` = “Ja”
 
 ## `child-N__household`
 
@@ -165,8 +165,8 @@ numbers them child-1, child-2, ... (one block per child, added with “Ein weite
 - **Question (verbatim):** Gemeinsamer Haushalt mit dem anderen Elternteil?
 - **Options (verbatim, complete):** “Ja” · “Nein”
 - **Shown when** (computed from the crawl):
-  - `child-N__childGroup` = “Volljährig und in Erstausbildung” AND `child-N__childInSameHousehold` = “Ja”
-  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__parentalCareCustody` = “Geteiltes Sorgerecht”
+  - `child-N__childGroup` = “Volljährig und in Erstausbildung” AND `child-N__childInSameHousehold` = “Ja” AND `incomeType` = “Erwerbseinkommen” AND `withChildren` = “Ja”
+  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__parentalCareCustody` = “Geteiltes Sorgerecht” AND `incomeType` = “Erwerbseinkommen” AND `withChildren` = “Ja”
 
 ## `child-N__custody`
 
@@ -174,7 +174,7 @@ numbers them child-1, child-2, ... (one block per child, added with “Ein weite
 - **Question (verbatim):** Geteiltes Sorgerecht
 - **Options (verbatim, complete):** “Ja” · “Nein”
 - **Shown when** (computed from the crawl):
-  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein”
+  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein” AND `incomeType` = “Erwerbseinkommen” AND `civilStatus` = “Verheiratet oder eingetragene Partnerschaft” AND `withChildren` = “Ja”
 
 ## `child-N__alternatingCustody`
 
@@ -182,9 +182,9 @@ numbers them child-1, child-2, ... (one block per child, added with “Ein weite
 - **Question (verbatim):** Alternierende Obhut?
 - **Options (verbatim, complete):** “Ja” · “Nein”
 - **Shown when** (computed from the crawl):
-  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein” AND `child-N__custody` = “Ja”
-  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein” AND `child-N__parentalCare` = “Ja”
-  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__household` = “Nein” AND `child-N__parentalCareCustody` = “Geteiltes Sorgerecht”
+  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__household` = “Nein” AND `child-N__parentalCareCustody` = “Geteiltes Sorgerecht” AND `incomeType` = “Erwerbseinkommen” AND `withChildren` = “Ja”
+  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein” AND `child-N__custody` = “Ja” AND `incomeType` = “Erwerbseinkommen” AND `civilStatus` = “Verheiratet oder eingetragene Partnerschaft” AND `withChildren` = “Ja”
+  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein” AND `child-N__parentalCare` = “Ja” AND `incomeType` = “Erwerbseinkommen” AND `civilStatus` = “Ledig, Geschieden, Getrennt, Verwitwet” AND `withChildren` = “Ja”
 
 ## `child-N__mainFinancialContributor`
 
@@ -192,8 +192,8 @@ numbers them child-1, child-2, ... (one block per child, added with “Ein weite
 - **Question (verbatim):** Wer leistet den grösseren finanziellen Beitrag an den Unterhalt des Kindes?
 - **Options (verbatim, complete):** “Quellensteuerpflichtige Person” · “Anderer Elternteil”
 - **Shown when** (computed from the crawl):
-  - `child-N__childGroup` = “Volljährig und in Erstausbildung” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__household` = “Ja”
-  - `child-N__alternatingCustody` = “Ja” AND `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein” AND `child-N__custody` = “Ja”
-  - `child-N__alternatingCustody` = “Ja” AND `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein” AND `child-N__parentalCare` = “Ja”
-  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__household` = “Ja” AND `child-N__parentalCareCustody` = “Geteiltes Sorgerecht”
-  - `child-N__alternatingCustody` = “Ja” AND `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__household` = “Nein” AND `child-N__parentalCareCustody` = “Geteiltes Sorgerecht”
+  - `child-N__childGroup` = “Volljährig und in Erstausbildung” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__household` = “Ja” AND `incomeType` = “Erwerbseinkommen” AND `civilStatus` = “Ledig, Geschieden, Getrennt, Verwitwet” AND `withChildren` = “Ja”
+  - `child-N__alternatingCustody` = “Ja” AND `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__household` = “Nein” AND `child-N__parentalCareCustody` = “Geteiltes Sorgerecht” AND `incomeType` = “Erwerbseinkommen” AND `withChildren` = “Ja”
+  - `child-N__alternatingCustody` = “Ja” AND `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein” AND `child-N__custody` = “Ja” AND `incomeType` = “Erwerbseinkommen” AND `civilStatus` = “Verheiratet oder eingetragene Partnerschaft” AND `withChildren` = “Ja”
+  - `child-N__alternatingCustody` = “Ja” AND `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein” AND `child-N__parentalCare` = “Ja” AND `incomeType` = “Erwerbseinkommen” AND `civilStatus` = “Ledig, Geschieden, Getrennt, Verwitwet” AND `withChildren` = “Ja”
+  - `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__household` = “Ja” AND `child-N__parentalCareCustody` = “Geteiltes Sorgerecht” AND `incomeType` = “Erwerbseinkommen” AND `civilStatus` = “Ledig, Geschieden, Getrennt, Verwitwet” AND `withChildren` = “Ja”

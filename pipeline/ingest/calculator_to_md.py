@@ -88,10 +88,11 @@ for n in nodes:
     if n.get("next"):
         c = ctx_of(n)
         if is_child(n["next"]):
-            # condition of a per-child question: only answers about that same child matter
-            # plus the fact that we are in the child block (withChildren = yes)
+            # condition of a per-child question: answers about that same child, plus the answers
+            # about the person (e.g. civil status changes the child block). Answers about other
+            # children are dropped. Minimisation removes person answers that do not matter.
             prefix = n["next"].split("__")[0] + "__"
-            c = {k: v for k, v in c.items() if k.startswith(prefix)}
+            c = {k: v for k, v in c.items() if k.startswith(prefix) or not is_child(k)}
         first_asked[generic(n["next"])].append(c)
 
 gq = OrderedDict()

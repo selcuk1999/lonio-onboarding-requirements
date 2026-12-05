@@ -1,0 +1,2225 @@
+# Stage 1 claims for S1 (Zurich withholding-tax tariff calculator, exhaustive crawl).
+# Inputs: sources/S1-zh-calculator/questions.md, tree.md, outcomes.md (catalog.json used to read per-leaf answer paths).
+# Rule claims marked confidence: medium are computed over all crawled end states rather than read from one tree line.
+source: S1
+source_snapshot: bundle main.872e860cd29e72f392d0.js, crawled 2026-12-05T14:53:41.205Z (1912 states, 1010 end states)
+claims:
+- id: S1-001
+  kind: data_need
+  statement: The Zurich source-tax calculator first asks for which kind of income the tariff is determined (employment
+    income or replacement income).
+  evidence:
+  - S1:incomeType
+  quote: Für welche Einkünfte möchten Sie den Quellensteuertarif ermitteln?
+  who: zh_source_tax
+  concept: tax.income_type
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-002
+  kind: option_list
+  statement: 'Income type options (complete): "Erwerbseinkommen", "Ersatzeinkünfte".'
+  evidence:
+  - S1:incomeType
+  quote: “Erwerbseinkommen” · “Ersatzeinkünfte”
+  who: zh_source_tax
+  concept: tax.income_type
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-003
+  kind: condition
+  statement: The income type question is always asked; it is the first question and splits the tree into an Erwerbseinkommen
+    branch and an Ersatzeinkünfte branch.
+  evidence:
+  - S1:incomeType
+  - S1:node:0
+  quote: '- **incomeType** = “Erwerbseinkommen” ... - **incomeType** = “Ersatzeinkünfte”'
+  who: zh_source_tax
+  concept: tax.income_type
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-004
+  kind: condition
+  statement: In the Ersatzeinkünfte branch the calculator asks no personal questions (civil status, confession,
+    partner, children); it goes directly to the residence questions.
+  evidence:
+  - S1:incomeType
+  - S1:centerOfLife__residenceInSwitzerland
+  quote: '- **incomeType** = “Ersatzeinkünfte” - **centerOfLife__residenceInSwitzerland** = “Ja” → **Tarif: G**'
+  who: zh_source_tax
+  concept: tax.income_type
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-005
+  kind: data_need
+  statement: The calculator needs the civil status of the person liable to source tax.
+  evidence:
+  - S1:civilStatus
+  quote: Zivilstand
+  who: zh_source_tax
+  concept: person.civil_status
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-006
+  kind: option_list
+  statement: 'Civil status options (complete, two grouped values): "Verheiratet oder eingetragene Partnerschaft",
+    "Ledig, Geschieden, Getrennt, Verwitwet".'
+  evidence:
+  - S1:civilStatus
+  quote: “Verheiratet oder eingetragene Partnerschaft” · “Ledig, Geschieden, Getrennt, Verwitwet”
+  who: zh_source_tax
+  concept: person.civil_status
+  supersedes: []
+  confidence: high
+  note: Single, divorced, separated and widowed are one option; married and registered partnership are one option.
+- id: S1-007
+  kind: condition
+  statement: Civil status is asked only when the income type is Erwerbseinkommen.
+  evidence:
+  - S1:civilStatus
+  - S1:incomeType
+  quote: '`incomeType` = “Erwerbseinkommen”'
+  who: zh_source_tax
+  concept: person.civil_status
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-008
+  kind: data_need
+  statement: The calculator needs to know whether the person's main residence (Hauptwohnsitz) is in Switzerland.
+  evidence:
+  - S1:centerOfLife__residenceInSwitzerland
+  quote: Hauptwohnsitz in der Schweiz?
+  who: zh_source_tax
+  concept: person.main_residence_in_switzerland
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-009
+  kind: option_list
+  statement: 'Main residence in Switzerland options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:centerOfLife__residenceInSwitzerland
+  quote: Hauptwohnsitz in der Schweiz? Ja Nein
+  who: zh_source_tax
+  concept: person.main_residence_in_switzerland
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-010
+  kind: condition
+  statement: Main residence in Switzerland is asked in both branches (Erwerbseinkommen and Ersatzeinkünfte), after
+    all preceding questions are answered; in the Erwerbseinkommen branch it comes after the children questions.
+  evidence:
+  - S1:centerOfLife__residenceInSwitzerland
+  - S1:incomeType
+  quote: '**withChildren** = “Nein” - **centerOfLife__residenceInSwitzerland** = “Ja” ... **incomeType** = “Ersatzeinkünfte”
+    - **centerOfLife__residenceInSwitzerland** = “Ja”'
+  who: zh_source_tax
+  concept: person.main_residence_in_switzerland
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-011
+  kind: data_need
+  statement: The calculator needs the person's confession (Konfession).
+  evidence:
+  - S1:religiousAffiliation
+  quote: Konfession
+  who: zh_source_tax
+  concept: person.religious_affiliation
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-012
+  kind: option_list
+  statement: 'Confession options (complete, two grouped values): "röm.-kath., christ.-kath., evang.-ref.", "Keine
+    oder andere".'
+  evidence:
+  - S1:religiousAffiliation
+  quote: “röm.-kath., christ.-kath., evang.-ref.” · “Keine oder andere”
+  who: zh_source_tax
+  concept: person.religious_affiliation
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-013
+  kind: condition
+  statement: Confession is asked only when the income type is Erwerbseinkommen.
+  evidence:
+  - S1:religiousAffiliation
+  - S1:incomeType
+  quote: '`incomeType` = “Erwerbseinkommen”'
+  who: zh_source_tax
+  concept: person.religious_affiliation
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-014
+  kind: data_need
+  statement: The calculator needs to know whether the spouse / registered partner is gainfully employed or receives
+    replacement income (Ersatzeinkünfte).
+  evidence:
+  - S1:partnerEmployed
+  quote: Ist der Ehegatte / eingetragene Partner erwerbstätig oder bezieht er/sie Ersatzeinkünfte?
+  who: zh_source_tax
+  concept: spouse.has_income
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-015
+  kind: option_list
+  statement: 'Partner employed options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:partnerEmployed
+  quote: Ist der Ehegatte / eingetragene Partner erwerbstätig oder bezieht er/sie Ersatzeinkünfte? Ja Nein
+  who: zh_source_tax
+  concept: spouse.has_income
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-016
+  kind: condition
+  statement: Partner employed is asked only when income type is Erwerbseinkommen and civil status is "Verheiratet
+    oder eingetragene Partnerschaft".
+  evidence:
+  - S1:partnerEmployed
+  - S1:civilStatus
+  - S1:incomeType
+  quote: '`incomeType` = “Erwerbseinkommen” AND `civilStatus` = “Verheiratet oder eingetragene Partnerschaft”'
+  who: zh_source_tax
+  concept: spouse.has_income
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-017
+  kind: data_need
+  statement: The calculator needs the state of residence (Wohnsitzstaat) of a person without main residence in Switzerland.
+  evidence:
+  - S1:centerOfLife__country
+  quote: Wohnsitzstaat
+  who: zh_source_tax
+  concept: person.residence_country
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-018
+  kind: option_list
+  statement: 'State of residence options (complete): "Deutschland", "Liechtenstein", "Anderes Land". No other country
+    is distinguished.'
+  evidence:
+  - S1:centerOfLife__country
+  quote: “Deutschland” · “Liechtenstein” · “Anderes Land”
+  who: zh_source_tax
+  concept: person.residence_country
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-019
+  kind: condition
+  statement: State of residence is asked only when main residence in Switzerland = "Nein" (both income types).
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__residenceInSwitzerland
+  quote: '`centerOfLife__residenceInSwitzerland` = “Nein”'
+  who: zh_source_tax
+  concept: person.residence_country
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-020
+  kind: data_need
+  statement: The calculator asks whether the person (or the spouses / partners) has biological or adopted children.
+  evidence:
+  - S1:withChildren
+  quote: Leibliche oder adoptierte Kinder der Person oder der Ehegatten bzw. Partner?
+  who: zh_source_tax
+  concept: person.has_children
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-021
+  kind: option_list
+  statement: 'Children options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:withChildren
+  quote: Leibliche oder adoptierte Kinder der Person oder der Ehegatten bzw. Partner? Ja Nein
+  who: zh_source_tax
+  concept: person.has_children
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-022
+  kind: condition
+  statement: The children question is asked only when the income type is Erwerbseinkommen (after civil status, confession
+    and, if married, partner employment).
+  evidence:
+  - S1:withChildren
+  - S1:incomeType
+  quote: '`incomeType` = “Erwerbseinkommen”'
+  who: zh_source_tax
+  concept: person.has_children
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-023
+  kind: condition
+  statement: 'The children question has two wordings: one that includes the children of the spouses / partners,
+    and one that only mentions the person''s own children.'
+  evidence:
+  - S1:withChildren
+  quote: “Leibliche oder adoptierte Kinder der Person oder der Ehegatten bzw. Partner?” · “Leibliche oder adoptierte
+    Kinder der Person?”
+  who: zh_source_tax
+  concept: person.has_children
+  supersedes: []
+  confidence: medium
+  note: questions.md lists both variants but does not say when each is shown. Presumably the shorter one appears
+    for unmarried persons; this is not stated by the source.
+- id: S1-024
+  kind: condition
+  statement: When withChildren = "Ja", a per-child block of questions is asked; the block is repeated once per child,
+    and further children are added with "Ein weiteres Kind erfassen" (child-1, child-2, ...).
+  evidence:
+  - S1:withChildren
+  - S1:child-N__childGroup
+  - S1:node:14
+  - S1:node:19
+  - S1:node:20
+  - S1:node:24
+  - S1:node:42
+  - S1:node:46
+  quote: Ein weiteres Kind erfassen
+  who: zh_source_tax
+  concept: child.block
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-025
+  kind: unknown
+  statement: The crawl only reached end states with a single child (child-1). How several children change the tariff
+    (e.g. the digit in the tariff code) is not observed in the source.
+  evidence:
+  - S1:withChildren
+  - S1:child-N__childGroup
+  quote: Ein weiteres Kind erfassen
+  who: zh_source_tax
+  concept: child.block
+  supersedes: []
+  confidence: medium
+  note: All 1010 crawled end states contain at most child-1 answers. Fact about crawl coverage, not a statement
+    in the calculator.
+- id: S1-026
+  kind: condition
+  statement: 'The per-child block is not identical in all 6 places it occurs: it differs by civil status (single
+    vs. married). Married and single persons get partly different child questions (see the child-N__parentalCare,
+    child-N__custody and child-N__mainFinancialContributor claims).'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:node:14
+  - S1:node:19
+  - S1:node:20
+  - S1:node:24
+  - S1:node:42
+  - S1:node:46
+  quote: Kind minderjährig oder volljährig und in Erstausbildung?
+  who: zh_source_tax
+  concept: child.block
+  supersedes: []
+  confidence: medium
+  note: 'tree.md: ''Identical question structure in every occurrence: NO - 6 variants''. Derived from the crawled
+    end states (catalog.json answers per leaf); the tree.md prints only one of the 6 child-block variants.'
+- id: S1-027
+  kind: data_need
+  statement: For each child, the calculator asks whether the child is a minor or of age and in first education.
+  evidence:
+  - S1:child-N__childGroup
+  quote: Kind minderjährig oder volljährig und in Erstausbildung?
+  who: zh_source_tax
+  concept: child.age_group
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-028
+  kind: option_list
+  statement: 'Child group options (complete): "Minderjährig", "Volljährig und in Erstausbildung", "weder noch".'
+  evidence:
+  - S1:child-N__childGroup
+  quote: “Minderjährig” · “Volljährig und in Erstausbildung” · “weder noch”
+  who: zh_source_tax
+  concept: child.age_group
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-029
+  kind: condition
+  statement: The child group question is the first question of every per-child block (asked for each child when
+    withChildren = "Ja"). Answer "weder noch" ends the child block without further child questions.
+  evidence:
+  - S1:child-N__childGroup
+  - S1:withChildren
+  - S1:node:14
+  - S1:node:19
+  - S1:node:20
+  - S1:node:24
+  - S1:node:42
+  - S1:node:46
+  quote: '**child-N__childGroup** = “weder noch” → end of child block'
+  who: zh_source_tax
+  concept: child.age_group
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-030
+  kind: data_need
+  statement: For each child, the calculator asks whether the child's residence is in the same household.
+  evidence:
+  - S1:child-N__childInSameHousehold
+  quote: Wohnsitz des Kindes im selben Haushalt?
+  who: zh_source_tax
+  concept: child.lives_in_same_household
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-031
+  kind: option_list
+  statement: 'Child in same household options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:child-N__childInSameHousehold
+  quote: Wohnsitz des Kindes im selben Haushalt? Ja Nein
+  who: zh_source_tax
+  concept: child.lives_in_same_household
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-032
+  kind: condition
+  statement: Child in same household is asked when child group = "Minderjährig".
+  evidence:
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__childGroup
+  quote: '`child-N__childGroup` = “Minderjährig”'
+  who: zh_source_tax
+  concept: child.lives_in_same_household
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-033
+  kind: condition
+  statement: Child in same household is asked when child group = "Volljährig und in Erstausbildung".
+  evidence:
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__childGroup
+  quote: '`child-N__childGroup` = “Volljährig und in Erstausbildung”'
+  who: zh_source_tax
+  concept: child.lives_in_same_household
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-034
+  kind: data_need
+  statement: 'For a minor child living in the same household, the calculator asks about parental custody (Elterliche
+    Sorge): shared or sole.'
+  evidence:
+  - S1:child-N__parentalCareCustody
+  quote: Elterliche Sorge
+  who: zh_source_tax
+  concept: child.parental_custody_type
+  supersedes: []
+  confidence: high
+  note: Same question text "Elterliche Sorge" as child-N__parentalCare, but different options.
+- id: S1-035
+  kind: option_list
+  statement: 'Parental custody (same household) options (complete): "Geteiltes Sorgerecht", "Alleiniges Sorgerecht".'
+  evidence:
+  - S1:child-N__parentalCareCustody
+  quote: “Geteiltes Sorgerecht” · “Alleiniges Sorgerecht”
+  who: zh_source_tax
+  concept: child.parental_custody_type
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-036
+  kind: condition
+  statement: Parental custody type is asked when child group = "Minderjährig" and child in same household = "Ja"
+    (single and married).
+  evidence:
+  - S1:child-N__parentalCareCustody
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  quote: '`child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja”'
+  who: zh_source_tax
+  concept: child.parental_custody_type
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-037
+  kind: data_need
+  statement: For a minor child not living in the same household, the calculator asks (yes/no) whether the person
+    has parental custody (Elterliche Sorge).
+  evidence:
+  - S1:child-N__parentalCare
+  quote: Elterliche Sorge
+  who: zh_source_tax
+  concept: child.has_parental_custody
+  supersedes: []
+  confidence: high
+  note: Same question text "Elterliche Sorge" as child-N__parentalCareCustody, but yes/no options.
+- id: S1-038
+  kind: option_list
+  statement: 'Parental custody (not same household) options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:child-N__parentalCare
+  quote: Elterliche Sorge Ja Nein
+  who: zh_source_tax
+  concept: child.has_parental_custody
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-039
+  kind: condition
+  statement: Parental custody (yes/no) is asked when child group = "Minderjährig" and child in same household =
+    "Nein".
+  evidence:
+  - S1:child-N__parentalCare
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  quote: '`child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein”'
+  who: zh_source_tax
+  concept: child.has_parental_custody
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-040
+  kind: condition
+  statement: Parental custody (yes/no) appears only for persons with civil status "Ledig, Geschieden, Getrennt,
+    Verwitwet"; married persons get the question "Geteiltes Sorgerecht" (child-N__custody) instead.
+  evidence:
+  - S1:child-N__parentalCare
+  - S1:child-N__custody
+  - S1:civilStatus
+  quote: Elterliche Sorge
+  who: zh_source_tax
+  concept: child.has_parental_custody
+  supersedes: []
+  confidence: medium
+  note: Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only one of the
+    6 child-block variants.
+- id: S1-041
+  kind: data_need
+  statement: For a child of age in first education, the calculator asks whether the person mainly (more than 50%)
+    pays for the child's maintenance.
+  evidence:
+  - S1:child-N__financiallySupported
+  quote: Wird zur Hauptsache (mehr als 50%) für den Kindsunterhalt aufgekommen?
+  who: zh_source_tax
+  concept: child.main_maintenance_paid
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-042
+  kind: option_list
+  statement: 'Maintenance options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:child-N__financiallySupported
+  quote: Wird zur Hauptsache (mehr als 50%) für den Kindsunterhalt aufgekommen? Ja Nein
+  who: zh_source_tax
+  concept: child.main_maintenance_paid
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-043
+  kind: condition
+  statement: Maintenance is asked when child group = "Volljährig und in Erstausbildung" and child in same household
+    = "Nein".
+  evidence:
+  - S1:child-N__financiallySupported
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  quote: '`child-N__childGroup` = “Volljährig und in Erstausbildung” AND `child-N__childInSameHousehold` = “Nein”'
+  who: zh_source_tax
+  concept: child.main_maintenance_paid
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-044
+  kind: condition
+  statement: Maintenance is asked when child group = "Volljährig und in Erstausbildung", child in same household
+    = "Ja" and common household with the other parent = "Nein".
+  evidence:
+  - S1:child-N__financiallySupported
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__household
+  quote: '`child-N__childGroup` = “Volljährig und in Erstausbildung” AND `child-N__childInSameHousehold` = “Ja”
+    AND `child-N__household` = “Nein”'
+  who: zh_source_tax
+  concept: child.main_maintenance_paid
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-045
+  kind: data_need
+  statement: The calculator asks whether the person lives in a common household with the child's other parent.
+  evidence:
+  - S1:child-N__household
+  quote: Gemeinsamer Haushalt mit dem anderen Elternteil?
+  who: zh_source_tax
+  concept: child.common_household_with_other_parent
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-046
+  kind: option_list
+  statement: 'Common household with other parent options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:child-N__household
+  quote: Gemeinsamer Haushalt mit dem anderen Elternteil? Ja Nein
+  who: zh_source_tax
+  concept: child.common_household_with_other_parent
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-047
+  kind: condition
+  statement: Common household with the other parent is asked when child group = "Volljährig und in Erstausbildung"
+    and child in same household = "Ja".
+  evidence:
+  - S1:child-N__household
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  quote: '`child-N__childGroup` = “Volljährig und in Erstausbildung” AND `child-N__childInSameHousehold` = “Ja”'
+  who: zh_source_tax
+  concept: child.common_household_with_other_parent
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-048
+  kind: condition
+  statement: Common household with the other parent is asked when child group = "Minderjährig", child in same household
+    = "Ja" and parental custody = "Geteiltes Sorgerecht".
+  evidence:
+  - S1:child-N__household
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__parentalCareCustody
+  quote: '`child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__parentalCareCustody`
+    = “Geteiltes Sorgerecht”'
+  who: zh_source_tax
+  concept: child.common_household_with_other_parent
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-049
+  kind: data_need
+  statement: For a minor child not living in the same household, the calculator asks whether there is shared custody
+    (Geteiltes Sorgerecht).
+  evidence:
+  - S1:child-N__custody
+  quote: Geteiltes Sorgerecht
+  who: zh_source_tax
+  concept: child.shared_custody
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-050
+  kind: option_list
+  statement: 'Shared custody options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:child-N__custody
+  quote: Geteiltes Sorgerecht Ja Nein
+  who: zh_source_tax
+  concept: child.shared_custody
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-051
+  kind: condition
+  statement: Shared custody is asked when child group = "Minderjährig" and child in same household = "Nein".
+  evidence:
+  - S1:child-N__custody
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  quote: '`child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein”'
+  who: zh_source_tax
+  concept: child.shared_custody
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-052
+  kind: condition
+  statement: Shared custody (child-N__custody) appears only for civil status "Verheiratet oder eingetragene Partnerschaft";
+    single persons get child-N__parentalCare instead.
+  evidence:
+  - S1:child-N__custody
+  - S1:child-N__parentalCare
+  - S1:civilStatus
+  - S1:node:19
+  - S1:node:24
+  - S1:node:42
+  - S1:node:46
+  quote: '**child-N__custody** = “Nein” → end of child block'
+  who: zh_source_tax
+  concept: child.shared_custody
+  supersedes: []
+  confidence: medium
+  note: Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only one of the
+    6 child-block variants.
+- id: S1-053
+  kind: data_need
+  statement: The calculator asks whether there is alternating care (Alternierende Obhut) for a minor child.
+  evidence:
+  - S1:child-N__alternatingCustody
+  quote: Alternierende Obhut?
+  who: zh_source_tax
+  concept: child.alternating_care
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-054
+  kind: option_list
+  statement: 'Alternating care options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:child-N__alternatingCustody
+  quote: Alternierende Obhut? Ja Nein
+  who: zh_source_tax
+  concept: child.alternating_care
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-055
+  kind: condition
+  statement: Alternating care is asked when child group = "Minderjährig", child in same household = "Nein" and shared
+    custody = "Ja".
+  evidence:
+  - S1:child-N__alternatingCustody
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__custody
+  quote: '`child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein” AND `child-N__custody`
+    = “Ja”'
+  who: zh_source_tax
+  concept: child.alternating_care
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-056
+  kind: condition
+  statement: Alternating care is asked when child group = "Minderjährig", child in same household = "Nein" and parental
+    custody (yes/no) = "Ja".
+  evidence:
+  - S1:child-N__alternatingCustody
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__parentalCare
+  quote: '`child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Nein” AND `child-N__parentalCare`
+    = “Ja”'
+  who: zh_source_tax
+  concept: child.alternating_care
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-057
+  kind: condition
+  statement: Alternating care is asked when child group = "Minderjährig", child in same household = "Ja", common
+    household with other parent = "Nein" and parental custody = "Geteiltes Sorgerecht".
+  evidence:
+  - S1:child-N__alternatingCustody
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__household
+  - S1:child-N__parentalCareCustody
+  quote: '`child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__household`
+    = “Nein” AND `child-N__parentalCareCustody` = “Geteiltes Sorgerecht”'
+  who: zh_source_tax
+  concept: child.alternating_care
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-058
+  kind: data_need
+  statement: The calculator asks who makes the larger financial contribution to the child's maintenance.
+  evidence:
+  - S1:child-N__mainFinancialContributor
+  quote: Wer leistet den grösseren finanziellen Beitrag an den Unterhalt des Kindes?
+  who: zh_source_tax
+  concept: child.main_financial_contributor
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-059
+  kind: option_list
+  statement: 'Main financial contributor options (complete): "Quellensteuerpflichtige Person", "Anderer Elternteil".'
+  evidence:
+  - S1:child-N__mainFinancialContributor
+  quote: “Quellensteuerpflichtige Person” · “Anderer Elternteil”
+  who: zh_source_tax
+  concept: child.main_financial_contributor
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-060
+  kind: condition
+  statement: Main financial contributor is asked when child group = "Volljährig und in Erstausbildung", child in
+    same household = "Ja" and common household with other parent = "Ja".
+  evidence:
+  - S1:child-N__mainFinancialContributor
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__household
+  quote: '`child-N__childGroup` = “Volljährig und in Erstausbildung” AND `child-N__childInSameHousehold` = “Ja”
+    AND `child-N__household` = “Ja”'
+  who: zh_source_tax
+  concept: child.main_financial_contributor
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-061
+  kind: condition
+  statement: Main financial contributor is asked when alternating care = "Ja", child group = "Minderjährig", child
+    in same household = "Nein" and shared custody = "Ja".
+  evidence:
+  - S1:child-N__mainFinancialContributor
+  - S1:child-N__alternatingCustody
+  - S1:child-N__custody
+  quote: '`child-N__alternatingCustody` = “Ja” AND `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold`
+    = “Nein” AND `child-N__custody` = “Ja”'
+  who: zh_source_tax
+  concept: child.main_financial_contributor
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-062
+  kind: condition
+  statement: Main financial contributor is asked when alternating care = "Ja", child group = "Minderjährig", child
+    in same household = "Nein" and parental custody (yes/no) = "Ja".
+  evidence:
+  - S1:child-N__mainFinancialContributor
+  - S1:child-N__alternatingCustody
+  - S1:child-N__parentalCare
+  quote: '`child-N__alternatingCustody` = “Ja” AND `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold`
+    = “Nein” AND `child-N__parentalCare` = “Ja”'
+  who: zh_source_tax
+  concept: child.main_financial_contributor
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-063
+  kind: condition
+  statement: Main financial contributor is asked when child group = "Minderjährig", child in same household = "Ja",
+    common household with other parent = "Ja" and parental custody = "Geteiltes Sorgerecht".
+  evidence:
+  - S1:child-N__mainFinancialContributor
+  - S1:child-N__household
+  - S1:child-N__parentalCareCustody
+  quote: '`child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold` = “Ja” AND `child-N__household`
+    = “Ja” AND `child-N__parentalCareCustody` = “Geteiltes Sorgerecht”'
+  who: zh_source_tax
+  concept: child.main_financial_contributor
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-064
+  kind: condition
+  statement: Main financial contributor is asked when alternating care = "Ja", child group = "Minderjährig", child
+    in same household = "Ja", common household with other parent = "Nein" and parental custody = "Geteiltes Sorgerecht".
+  evidence:
+  - S1:child-N__mainFinancialContributor
+  - S1:child-N__alternatingCustody
+  - S1:child-N__household
+  - S1:child-N__parentalCareCustody
+  quote: '`child-N__alternatingCustody` = “Ja” AND `child-N__childGroup` = “Minderjährig” AND `child-N__childInSameHousehold`
+    = “Ja” AND `child-N__household` = “Nein” AND `child-N__parentalCareCustody` = “Geteiltes Sorgerecht”'
+  who: zh_source_tax
+  concept: child.main_financial_contributor
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-065
+  kind: condition
+  statement: When the child lives in the same household and there is a common household with the other parent (minor
+    with shared custody, or of age in first education), the main financial contributor is asked only of single persons
+    ("Ledig, Geschieden, Getrennt, Verwitwet"); for married persons the child block ends there.
+  evidence:
+  - S1:child-N__mainFinancialContributor
+  - S1:child-N__household
+  - S1:civilStatus
+  - S1:node:19
+  - S1:node:24
+  - S1:node:42
+  - S1:node:46
+  quote: '**child-N__household** = “Ja” → end of child block'
+  who: zh_source_tax
+  concept: child.main_financial_contributor
+  supersedes: []
+  confidence: medium
+  note: Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only one of the
+    6 child-block variants.
+- id: S1-066
+  kind: data_need
+  statement: For residents of Germany, the calculator asks whether the person returns daily to the main residence
+    in Germany.
+  evidence:
+  - S1:centerOfLife__dailyReturnToGermany
+  quote: Tägliche Rückkehr an den Hauptwohnsitz in Deutschland?
+  who: zh_source_tax
+  concept: cross_border.daily_return_germany
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-067
+  kind: option_list
+  statement: 'Daily return to Germany options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:centerOfLife__dailyReturnToGermany
+  quote: Tägliche Rückkehr an den Hauptwohnsitz in Deutschland während oder vor Bezug der Ersatzeinkünfte? Ja Nein
+  who: zh_source_tax
+  concept: cross_border.daily_return_germany
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-068
+  kind: condition
+  statement: Daily return to Germany is asked when main residence in Switzerland = "Nein" and state of residence
+    = "Deutschland".
+  evidence:
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:centerOfLife__residenceInSwitzerland
+  - S1:centerOfLife__country
+  quote: '`centerOfLife__residenceInSwitzerland` = “Nein” AND `centerOfLife__country` = “Deutschland”'
+  who: zh_source_tax
+  concept: cross_border.daily_return_germany
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-069
+  kind: condition
+  statement: 'The wording of the daily-return-to-Germany question differs for Ersatzeinkünfte: it adds "während
+    oder vor Bezug der Ersatzeinkünfte" (during or before receiving the replacement income).'
+  evidence:
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:incomeType
+  quote: “Tägliche Rückkehr an den Hauptwohnsitz in Deutschland während oder vor Bezug der Ersatzeinkünfte?” · “Tägliche
+    Rückkehr an den Hauptwohnsitz in Deutschland?”
+  who: zh_source_tax
+  concept: cross_border.daily_return_germany
+  supersedes: []
+  confidence: medium
+  note: questions.md lists both wordings without stating the trigger; the Ersatzeinkünfte wording names the replacement
+    income explicitly, so it is the one used in the Ersatzeinkünfte branch.
+- id: S1-070
+  kind: data_need
+  statement: For residents of Germany who return daily, the calculator asks whether a certificate of residence (Ansässigkeitsbescheinigung)
+    has been provided.
+  evidence:
+  - S1:centerOfLife__gre1_gre2
+  quote: Ansässigkeitsbescheinigung beigebracht?
+  who: zh_source_tax
+  concept: cross_border.residence_certificate_provided
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-071
+  kind: option_list
+  statement: 'Certificate of residence options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:centerOfLife__gre1_gre2
+  quote: Ansässigkeitsbescheinigung beigebracht? Ja Nein
+  who: zh_source_tax
+  concept: cross_border.residence_certificate_provided
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-072
+  kind: condition
+  statement: Certificate of residence is asked when main residence in Switzerland = "Nein", state of residence =
+    "Deutschland" and daily return to Germany = "Ja".
+  evidence:
+  - S1:centerOfLife__gre1_gre2
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:centerOfLife__country
+  quote: '`centerOfLife__residenceInSwitzerland` = “Nein” AND `centerOfLife__country` = “Deutschland” AND `centerOfLife__dailyReturnToGermany`
+    = “Ja”'
+  who: zh_source_tax
+  concept: cross_border.residence_certificate_provided
+  supersedes: []
+  confidence: high
+  note: This question has a single wording; no Ersatzeinkünfte variant is listed.
+- id: S1-073
+  kind: data_need
+  statement: For residents of Germany who do not return daily, the calculator asks whether a daily return would
+    in principle be reasonable (less than 100 km driving distance).
+  evidence:
+  - S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
+  quote: Tägliche Rückkehr grundsätzlich zumutbar (weniger als 100km Fahrdistanz)?
+  who: zh_source_tax
+  concept: cross_border.daily_return_reasonable
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-074
+  kind: option_list
+  statement: 'Daily return reasonable options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
+  quote: Tägliche Rückkehr grundsätzlich zumutbar während oder vor Bezug der Ersatzeinkünfte (weniger als 100km
+    Fahrdistanz)? Ja Nein
+  who: zh_source_tax
+  concept: cross_border.daily_return_reasonable
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-075
+  kind: format
+  statement: The calculator defines a daily return as reasonable in principle when the driving distance is less
+    than 100 km.
+  evidence:
+  - S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
+  quote: (weniger als 100km Fahrdistanz)
+  who: zh_source_tax
+  concept: cross_border.daily_return_reasonable
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-076
+  kind: condition
+  statement: Daily return reasonable is asked when main residence in Switzerland = "Nein", state of residence =
+    "Deutschland" and daily return to Germany = "Nein".
+  evidence:
+  - S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:centerOfLife__country
+  quote: '`centerOfLife__residenceInSwitzerland` = “Nein” AND `centerOfLife__country` = “Deutschland” AND `centerOfLife__dailyReturnToGermany`
+    = “Nein”'
+  who: zh_source_tax
+  concept: cross_border.daily_return_reasonable
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-077
+  kind: condition
+  statement: 'The wording of the daily-return-reasonable question differs for Ersatzeinkünfte: it adds "während
+    oder vor Bezug der Ersatzeinkünfte".'
+  evidence:
+  - S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
+  - S1:incomeType
+  quote: “Tägliche Rückkehr grundsätzlich zumutbar (weniger als 100km Fahrdistanz)?” · “Tägliche Rückkehr grundsätzlich
+    zumutbar während oder vor Bezug der Ersatzeinkünfte (weniger als 100km Fahrdistanz)?”
+  who: zh_source_tax
+  concept: cross_border.daily_return_reasonable
+  supersedes: []
+  confidence: medium
+  note: questions.md lists both wordings without stating the trigger; the Ersatzeinkünfte wording names the replacement
+    income explicitly, so it is the one used in the Ersatzeinkünfte branch.
+- id: S1-078
+  kind: data_need
+  statement: For residents of Germany for whom a daily return is reasonable but who do not return daily, the calculator
+    asks whether proof of more than 60 work-related non-return days in the calendar year has been provided.
+  evidence:
+  - S1:centerOfLife__gre3
+  quote: Nachweis von mehr als 60 beruflich bedingten Nichtrückkehrtagen im Kalenderjahr beigebracht?
+  who: zh_source_tax
+  concept: cross_border.proof_non_return_days_over_60
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-079
+  kind: option_list
+  statement: 'Proof of more than 60 non-return days options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:centerOfLife__gre3
+  quote: Nachweis von mehr als 60 beruflich bedingten Nichtrückkehrtagen im Kalenderjahr beigebracht während oder
+    vor Bezug der Ersatzeinkünfte? Ja Nein
+  who: zh_source_tax
+  concept: cross_border.proof_non_return_days_over_60
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-080
+  kind: condition
+  statement: Proof of more than 60 non-return days is asked when main residence in Switzerland = "Nein", state of
+    residence = "Deutschland", daily return to Germany = "Nein" and daily return reasonable = "Ja".
+  evidence:
+  - S1:centerOfLife__gre3
+  - S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
+  - S1:centerOfLife__dailyReturnToGermany
+  quote: '`centerOfLife__residenceInSwitzerland` = “Nein” AND `centerOfLife__country` = “Deutschland” AND `centerOfLife__dailyReturnToGermany`
+    = “Nein” AND `centerOfLife__dailyReturnToCountryOfResidenceReasonable` = “Ja”'
+  who: zh_source_tax
+  concept: cross_border.proof_non_return_days_over_60
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-081
+  kind: condition
+  statement: 'The wording of the 60-non-return-days question differs for Ersatzeinkünfte: it adds "während oder
+    vor Bezug der Ersatzeinkünfte".'
+  evidence:
+  - S1:centerOfLife__gre3
+  - S1:incomeType
+  quote: “Nachweis von mehr als 60 beruflich bedingten Nichtrückkehrtagen im Kalenderjahr beigebracht während oder
+    vor Bezug der Ersatzeinkünfte?” · “Nachweis von mehr als 60 beruflich bedingten Nichtrückkehrtagen im Kalenderjahr
+    beigebracht?”
+  who: zh_source_tax
+  concept: cross_border.proof_non_return_days_over_60
+  supersedes: []
+  confidence: medium
+  note: questions.md lists both wordings without stating the trigger; the Ersatzeinkünfte wording names the replacement
+    income explicitly, so it is the one used in the Ersatzeinkünfte branch.
+- id: S1-082
+  kind: data_need
+  statement: For residents of Liechtenstein, the calculator asks whether the person returns daily to the main residence
+    in Liechtenstein.
+  evidence:
+  - S1:centerOfLife__dailyReturnToLiechtenstein
+  quote: Tägliche Rückkehr an den Hauptwohnsitz in Liechtenstein?
+  who: zh_source_tax
+  concept: cross_border.daily_return_liechtenstein
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-083
+  kind: option_list
+  statement: 'Daily return to Liechtenstein options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:centerOfLife__dailyReturnToLiechtenstein
+  quote: Tägliche Rückkehr an den Hauptwohnsitz in Liechtenstein während oder vor Bezug der Ersatzeinkünfte? Ja
+    Nein
+  who: zh_source_tax
+  concept: cross_border.daily_return_liechtenstein
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-084
+  kind: condition
+  statement: Daily return to Liechtenstein is asked when main residence in Switzerland = "Nein" and state of residence
+    = "Liechtenstein".
+  evidence:
+  - S1:centerOfLife__dailyReturnToLiechtenstein
+  - S1:centerOfLife__residenceInSwitzerland
+  - S1:centerOfLife__country
+  quote: '`centerOfLife__residenceInSwitzerland` = “Nein” AND `centerOfLife__country` = “Liechtenstein”'
+  who: zh_source_tax
+  concept: cross_border.daily_return_liechtenstein
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-085
+  kind: condition
+  statement: 'The wording of the daily-return-to-Liechtenstein question differs for Ersatzeinkünfte: it adds "während
+    oder vor Bezug der Ersatzeinkünfte".'
+  evidence:
+  - S1:centerOfLife__dailyReturnToLiechtenstein
+  - S1:incomeType
+  quote: “Tägliche Rückkehr an den Hauptwohnsitz in Liechtenstein während oder vor Bezug der Ersatzeinkünfte?” ·
+    “Tägliche Rückkehr an den Hauptwohnsitz in Liechtenstein?”
+  who: zh_source_tax
+  concept: cross_border.daily_return_liechtenstein
+  supersedes: []
+  confidence: medium
+  note: questions.md lists both wordings without stating the trigger; the Ersatzeinkünfte wording names the replacement
+    income explicitly, so it is the one used in the Ersatzeinkünfte branch.
+- id: S1-086
+  kind: data_need
+  statement: For residents of Liechtenstein who do not return daily, the calculator asks whether there are more
+    than 45 work-related non-return days in the calendar year.
+  evidence:
+  - S1:centerOfLife__moreThanFortyFiveNonReturnDays
+  quote: Mehr als 45 beruflich bedingte Nichtrückkehrtage im Kalenderjahr?
+  who: zh_source_tax
+  concept: cross_border.non_return_days_over_45
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-087
+  kind: option_list
+  statement: 'More than 45 non-return days options (complete): "Ja", "Nein".'
+  evidence:
+  - S1:centerOfLife__moreThanFortyFiveNonReturnDays
+  quote: Mehr als 45 beruflich bedingte Nichtrückkehrtage im Kalenderjahr während oder vor Bezug der Ersatzeinkünfte?
+    Ja Nein
+  who: zh_source_tax
+  concept: cross_border.non_return_days_over_45
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-088
+  kind: condition
+  statement: More than 45 non-return days is asked when main residence in Switzerland = "Nein", state of residence
+    = "Liechtenstein" and daily return to Liechtenstein = "Nein".
+  evidence:
+  - S1:centerOfLife__moreThanFortyFiveNonReturnDays
+  - S1:centerOfLife__dailyReturnToLiechtenstein
+  - S1:centerOfLife__country
+  quote: '`centerOfLife__residenceInSwitzerland` = “Nein” AND `centerOfLife__country` = “Liechtenstein” AND `centerOfLife__dailyReturnToLiechtenstein`
+    = “Nein”'
+  who: zh_source_tax
+  concept: cross_border.non_return_days_over_45
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-089
+  kind: condition
+  statement: 'The wording of the 45-non-return-days question differs for Ersatzeinkünfte: it adds "während oder
+    vor Bezug der Ersatzeinkünfte".'
+  evidence:
+  - S1:centerOfLife__moreThanFortyFiveNonReturnDays
+  - S1:incomeType
+  quote: “Mehr als 45 beruflich bedingte Nichtrückkehrtage im Kalenderjahr während oder vor Bezug der Ersatzeinkünfte?”
+    · “Mehr als 45 beruflich bedingte Nichtrückkehrtage im Kalenderjahr?”
+  who: zh_source_tax
+  concept: cross_border.non_return_days_over_45
+  supersedes: []
+  confidence: medium
+  note: questions.md lists both wordings without stating the trigger; the Ersatzeinkünfte wording names the replacement
+    income explicitly, so it is the one used in the Ersatzeinkünfte branch.
+- id: S1-090
+  kind: rule
+  statement: 'Resident of Liechtenstein who returns daily to the main residence in Liechtenstein (dailyReturnToLiechtenstein
+    = "Ja"): result "Grundsätzlich keine Quellensteuerpflicht" (in principle no source-tax liability), subject to
+    the double taxation agreement. Holds for every civil status, confession, partner and child combination.'
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToLiechtenstein
+  - S1:leaf:121
+  - S1:leaf:125
+  - S1:leaf:171
+  - S1:leaf:198
+  - S1:leaf:267
+  - S1:leaf:279
+  - S1:leaf:533
+  quote: '**centerOfLife__dailyReturnToLiechtenstein** = “Ja” → **Grundsätzlich keine Quellensteuerpflicht** (Unter
+    Vorbehalt des Doppelbesteuerungsabkommens)'
+  who: zh_source_tax
+  concept: tax.source_tax_liability
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-091
+  kind: rule
+  statement: 'Resident of Liechtenstein who does not return daily and has not more than 45 work-related non-return
+    days (moreThanFortyFiveNonReturnDays = "Nein"): result "Grundsätzlich keine Quellensteuerpflicht", subject to
+    the double taxation agreement.'
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToLiechtenstein
+  - S1:centerOfLife__moreThanFortyFiveNonReturnDays
+  - S1:leaf:211
+  - S1:leaf:216
+  - S1:leaf:297
+  - S1:leaf:343
+  - S1:leaf:444
+  - S1:leaf:458
+  quote: '**centerOfLife__moreThanFortyFiveNonReturnDays** = “Nein” → **Grundsätzlich keine Quellensteuerpflicht**
+    (Unter Vorbehalt des Doppelbesteuerungsabkommens)'
+  who: zh_source_tax
+  concept: tax.source_tax_liability
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-092
+  kind: rule
+  statement: 'Resident of Liechtenstein who does not return daily and has more than 45 work-related non-return days:
+    liable to source tax with the same tariff as a Swiss resident (A/B/C/H...), marked "Unter Vorbehalt des Doppelbesteuerungsabkommens".'
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToLiechtenstein
+  - S1:centerOfLife__moreThanFortyFiveNonReturnDays
+  - S1:leaf:210
+  - S1:leaf:217
+  - S1:leaf:296
+  - S1:leaf:342
+  - S1:leaf:443
+  - S1:leaf:460
+  quote: '**centerOfLife__moreThanFortyFiveNonReturnDays** = “Ja” → **Tarif: C0Y** (Unter Vorbehalt des Doppelbesteuerungsabkommens)'
+  who: zh_source_tax
+  concept: tax.source_tax_liability
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-093
+  kind: rule
+  statement: 'Ersatzeinkünfte, resident of Liechtenstein: daily return = "Ja" gives "Grundsätzlich keine Quellensteuerpflicht";
+    daily return = "Nein" with not more than 45 non-return days gives "Grundsätzlich keine Quellensteuerpflicht";
+    with more than 45 non-return days gives Tarif G. All subject to the double taxation agreement.'
+  evidence:
+  - S1:incomeType
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToLiechtenstein
+  - S1:centerOfLife__moreThanFortyFiveNonReturnDays
+  - S1:leaf:33
+  - S1:leaf:67
+  - S1:leaf:68
+  quote: '**centerOfLife__dailyReturnToLiechtenstein** = “Ja” → **Grundsätzlich keine Quellensteuerpflicht** (Unter
+    Vorbehalt des Doppelbesteuerungsabkommens) `leaf:33`'
+  who: zh_source_tax
+  concept: tax.source_tax_liability
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-094
+  kind: rule
+  statement: '"Grundsätzlich keine Quellensteuerpflicht" is reached only by residents of Liechtenstein (202 of 1010
+    end states). No answer combination for Swiss residents, residents of Germany or "Anderes Land" leads to it.'
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__residenceInSwitzerland
+  - S1:leaf:33
+  - S1:leaf:121
+  - S1:leaf:211
+  quote: Grundsätzlich keine Quellensteuerpflicht
+  who: zh_source_tax
+  concept: tax.source_tax_liability
+  supersedes: []
+  confidence: medium
+  note: 'Negative finding computed over all crawled end states (outcomes.md: 202 end states with this result, all
+    with centerOfLife__country = Liechtenstein).'
+- id: S1-095
+  kind: rule
+  statement: Residents of Germany always receive a tariff (never "Grundsätzlich keine Quellensteuerpflicht"), either
+    a standard tariff or a Germany-specific tariff letter (L/M/N/P/Q).
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:leaf:207
+  - S1:leaf:205
+  - S1:leaf:349
+  - S1:leaf:52
+  quote: '**centerOfLife__country** = “Deutschland”'
+  who: zh_source_tax
+  concept: tax.source_tax_liability
+  supersedes: []
+  confidence: medium
+  note: Negative finding computed over all crawled end states.
+- id: S1-096
+  kind: rule
+  statement: Every result for a resident of Liechtenstein (no liability or a tariff) carries "Unter Vorbehalt des
+    Doppelbesteuerungsabkommens"; no result for any other residence carries it.
+  evidence:
+  - S1:centerOfLife__country
+  - S1:leaf:171
+  - S1:leaf:296
+  - S1:leaf:67
+  quote: Unter Vorbehalt des Doppelbesteuerungsabkommens
+  who: zh_source_tax
+  concept: tax.source_tax_liability
+  supersedes: []
+  confidence: medium
+  note: Computed over all crawled end states.
+- id: S1-097
+  kind: rule
+  statement: 'Swiss resident (main residence in Switzerland = "Ja"): the result is a standard tariff (A, B, C or
+    H with digit and Y/N for Erwerbseinkommen; G for Ersatzeinkünfte).'
+  evidence:
+  - S1:centerOfLife__residenceInSwitzerland
+  - S1:leaf:31
+  - S1:leaf:35
+  - S1:leaf:47
+  - S1:leaf:60
+  - S1:leaf:84
+  - S1:leaf:88
+  - S1:leaf:5
+  quote: '**centerOfLife__residenceInSwitzerland** = “Ja” → **Tarif: A0Y**'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-098
+  kind: rule
+  statement: 'Resident of "Anderes Land" (not Germany, not Liechtenstein): same tariff as a Swiss resident with
+    the same other answers; no further cross-border questions are asked.'
+  evidence:
+  - S1:centerOfLife__country
+  - S1:leaf:66
+  - S1:leaf:71
+  - S1:leaf:98
+  - S1:leaf:114
+  - S1:leaf:154
+  - S1:leaf:159
+  - S1:leaf:18
+  quote: '**centerOfLife__country** = “Anderes Land” → **Tarif: A0Y**'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-099
+  kind: rule
+  statement: 'Tariff letter A: civil status "Ledig, Geschieden, Getrennt, Verwitwet" with no child that counts for
+    the tariff (A0), or with an only child of age in first education outside the household who is mainly supported
+    (A1).'
+  evidence:
+  - S1:civilStatus
+  - S1:leaf:31
+  - S1:leaf:35
+  - S1:leaf:63
+  - S1:leaf:190
+  - S1:leaf:250
+  quote: 'Tarif: A0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-100
+  kind: rule
+  statement: 'Tariff letter H: civil status "Ledig, Geschieden, Getrennt, Verwitwet" with a child that counts for
+    the tariff (always H1), except an only child of age in first education living outside the household, which gives
+    A1.'
+  evidence:
+  - S1:civilStatus
+  - S1:withChildren
+  - S1:leaf:189
+  - S1:leaf:244
+  quote: 'Tarif: H1Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-101
+  kind: rule
+  statement: 'Tariff letter B: married / registered partnership and the partner is not employed and receives no
+    replacement income (partnerEmployed = "Nein").'
+  evidence:
+  - S1:civilStatus
+  - S1:partnerEmployed
+  - S1:leaf:60
+  - S1:leaf:88
+  - S1:leaf:292
+  quote: '**partnerEmployed** = “Nein” ... **Tarif: B0Y**'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-102
+  kind: rule
+  statement: 'Tariff letter C: married / registered partnership and the partner is employed or receives replacement
+    income (partnerEmployed = "Ja").'
+  evidence:
+  - S1:civilStatus
+  - S1:partnerEmployed
+  - S1:leaf:47
+  - S1:leaf:84
+  - S1:leaf:219
+  quote: '**partnerEmployed** = “Ja” ... **Tarif: C0Y**'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-103
+  kind: rule
+  statement: 'Tariff letter G: income type Ersatzeinkünfte (no digit, no Y/N suffix), unless a Germany-specific
+    Q or Liechtenstein no-liability result applies.'
+  evidence:
+  - S1:incomeType
+  - S1:leaf:5
+  - S1:leaf:18
+  - S1:leaf:54
+  - S1:leaf:55
+  - S1:leaf:103
+  - S1:leaf:67
+  quote: '**incomeType** = “Ersatzeinkünfte” - **centerOfLife__residenceInSwitzerland** = “Ja” → **Tarif: G**'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-104
+  kind: rule
+  statement: Tariff suffix Y when confession is "röm.-kath., christ.-kath., evang.-ref.", N when "Keine oder andere"
+    (Erwerbseinkommen only).
+  evidence:
+  - S1:religiousAffiliation
+  - S1:leaf:31
+  - S1:leaf:35
+  - S1:leaf:47
+  - S1:leaf:84
+  quote: 'Tarif: A0Y ... Tarif: A0N'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-105
+  kind: rule
+  statement: 'Tariff digit: 0 when no child counts for the tariff (no children, or the child answers do not qualify),
+    1 when one child counts.'
+  evidence:
+  - S1:withChildren
+  - S1:child-N__childGroup
+  - S1:leaf:31
+  - S1:leaf:63
+  - S1:leaf:189
+  - S1:leaf:219
+  quote: 'Tarif: C0Y ... Tarif: C1Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: Only one child was crawled; higher digits for several children are not observed.
+- id: S1-106
+  kind: rule
+  statement: 'Resident of Germany who returns daily and has provided a certificate of residence (gre1_gre2 = "Ja"):
+    Germany-specific tariff letter (L/M/N/P, Q for Ersatzeinkünfte).'
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:centerOfLife__gre1_gre2
+  - S1:leaf:207
+  - S1:leaf:212
+  - S1:leaf:304
+  - S1:leaf:346
+  - S1:leaf:439
+  - S1:leaf:451
+  - S1:leaf:52
+  quote: '**centerOfLife__gre1_gre2** = “Ja” → **Tarif: L0Y**'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-107
+  kind: rule
+  statement: 'Resident of Germany who returns daily but has not provided a certificate of residence (gre1_gre2 =
+    "Nein"): standard tariff (A/B/C/H, G), as for a Swiss resident.'
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:centerOfLife__gre1_gre2
+  - S1:leaf:205
+  - S1:leaf:213
+  - S1:leaf:305
+  - S1:leaf:347
+  - S1:leaf:440
+  - S1:leaf:452
+  - S1:leaf:54
+  quote: '**centerOfLife__gre1_gre2** = “Nein” → **Tarif: A0Y**'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-108
+  kind: rule
+  statement: 'Resident of Germany who does not return daily and for whom daily return is not reasonable (100 km
+    or more): standard tariff.'
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
+  - S1:leaf:203
+  - S1:leaf:215
+  - S1:leaf:301
+  - S1:leaf:339
+  - S1:leaf:442
+  - S1:leaf:454
+  - S1:leaf:55
+  quote: '**centerOfLife__dailyReturnToCountryOfResidenceReasonable** = “Nein” → **Tarif: A0Y**'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-109
+  kind: rule
+  statement: 'Resident of Germany who does not return daily, daily return is reasonable, and proof of more than
+    60 non-return days is provided (gre3 = "Ja"): standard tariff.'
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
+  - S1:centerOfLife__gre3
+  - S1:leaf:348
+  - S1:leaf:357
+  - S1:leaf:493
+  - S1:leaf:549
+  - S1:leaf:677
+  - S1:leaf:681
+  - S1:leaf:103
+  quote: '**centerOfLife__gre3** = “Ja” → **Tarif: A0Y**'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-110
+  kind: rule
+  statement: 'Resident of Germany who does not return daily, daily return is reasonable, and no proof of more than
+    60 non-return days (gre3 = "Nein"): Germany-specific tariff letter (L/M/N/P, Q).'
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
+  - S1:centerOfLife__gre3
+  - S1:leaf:349
+  - S1:leaf:356
+  - S1:leaf:495
+  - S1:leaf:550
+  - S1:leaf:678
+  - S1:leaf:682
+  - S1:leaf:104
+  quote: '**centerOfLife__gre3** = “Nein” → **Tarif: L0Y**'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: high
+  note: ''
+- id: S1-111
+  kind: rule
+  statement: Where the Germany-specific tariff applies, letter A (single without counted child) is replaced by L;
+    digit and Y/N suffix stay the same.
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:leaf:31
+  - S1:leaf:207
+  quote: 'Tarif: A0Y ... Tarif: L0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Mapping observed by comparing end states that differ only in the residence answers; the source does not
+    state the mapping.
+- id: S1-112
+  kind: rule
+  statement: Where the Germany-specific tariff applies, letter B (married, partner not employed) is replaced by
+    M; digit and Y/N suffix stay the same.
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:leaf:60
+  - S1:leaf:346
+  quote: 'Tarif: B0Y ... Tarif: M0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Mapping observed by comparing end states that differ only in the residence answers; the source does not
+    state the mapping.
+- id: S1-113
+  kind: rule
+  statement: Where the Germany-specific tariff applies, letter C (married, partner employed) is replaced by N; digit
+    and Y/N suffix stay the same.
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:leaf:47
+  - S1:leaf:304
+  quote: 'Tarif: C0Y ... Tarif: N0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Mapping observed by comparing end states that differ only in the residence answers; the source does not
+    state the mapping.
+- id: S1-114
+  kind: rule
+  statement: Where the Germany-specific tariff applies, letter H (single with counted child) is replaced by P; digit
+    and Y/N suffix stay the same.
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:leaf:189
+  - S1:leaf:788
+  quote: 'Tarif: H1Y ... Tarif: P1Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Mapping observed by comparing end states that differ only in the residence answers; the source does not
+    state the mapping.
+- id: S1-115
+  kind: rule
+  statement: Where the Germany-specific tariff applies, letter G (Ersatzeinkünfte) is replaced by Q; digit and Y/N
+    suffix stay the same.
+  evidence:
+  - S1:centerOfLife__country
+  - S1:centerOfLife__dailyReturnToGermany
+  - S1:leaf:5
+  - S1:leaf:52
+  quote: 'Tarif: G ... Tarif: Q'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Mapping observed by comparing end states that differ only in the residence answers; the source does not
+    state the mapping.
+- id: S1-116
+  kind: rule
+  statement: 'Child group "weder noch": the child does not count (tariff digit 0).'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:leaf:63
+  - S1:leaf:76
+  quote: 'Tarif: A0Y ... Tarif: C0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+- id: S1-117
+  kind: rule
+  statement: 'Minor child in the same household with sole custody ("Alleiniges Sorgerecht"): the child counts (single:
+    H1, married: B1/C1).'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__parentalCareCustody
+  - S1:leaf:189
+  - S1:leaf:219
+  quote: 'Tarif: H1Y ... Tarif: C1Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+- id: S1-118
+  kind: rule
+  statement: 'Married, minor child in the same household, shared custody, common household with the other parent:
+    the child counts (C1/B1).'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__parentalCareCustody
+  - S1:child-N__household
+  - S1:leaf:358
+  quote: 'Tarif: C1Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+- id: S1-119
+  kind: rule
+  statement: 'Single, minor child in the same household, shared custody, common household with the other parent:
+    the child counts (H1) only if the person liable to source tax is the main financial contributor; if the other
+    parent is, A0.'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__parentalCareCustody
+  - S1:child-N__household
+  - S1:child-N__mainFinancialContributor
+  - S1:leaf:512
+  - S1:leaf:513
+  quote: 'Tarif: H1Y ... Tarif: A0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+- id: S1-120
+  kind: rule
+  statement: 'Minor child in the same household, shared custody, no common household with the other parent, no alternating
+    care: single gets H1 (child counts), married gets C0/B0 (child does not count).'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__parentalCareCustody
+  - S1:child-N__household
+  - S1:child-N__alternatingCustody
+  - S1:civilStatus
+  - S1:leaf:518
+  - S1:leaf:566
+  quote: 'Tarif: H1Y ... Tarif: C0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+- id: S1-121
+  kind: rule
+  statement: 'Minor child in the same household, shared custody, no common household with the other parent, alternating
+    care: the child counts only if the person liable to source tax is the main financial contributor (H1/C1), otherwise
+    not (A0/C0).'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__alternatingCustody
+  - S1:child-N__mainFinancialContributor
+  - S1:leaf:765
+  - S1:leaf:761
+  - S1:leaf:833
+  - S1:leaf:831
+  quote: 'Tarif: H1Y ... Tarif: A0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+- id: S1-122
+  kind: rule
+  statement: 'Single, minor child not in the same household: no parental custody, or custody without alternating
+    care, gives A0 (child does not count).'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__parentalCare
+  - S1:child-N__alternatingCustody
+  - S1:leaf:186
+  - S1:leaf:320
+  quote: 'Tarif: A0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+- id: S1-123
+  kind: rule
+  statement: 'Single, minor child not in the same household, parental custody and alternating care: H1 if the person
+    liable to source tax is the main financial contributor, A0 if the other parent is.'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__parentalCare
+  - S1:child-N__alternatingCustody
+  - S1:child-N__mainFinancialContributor
+  - S1:leaf:519
+  - S1:leaf:522
+  quote: 'Tarif: H1Y ... Tarif: A0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+- id: S1-124
+  kind: rule
+  statement: 'Married, minor child not in the same household: no shared custody, or shared custody without alternating
+    care, gives digit 0 (child does not count).'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__custody
+  - S1:child-N__alternatingCustody
+  - S1:leaf:224
+  - S1:leaf:366
+  quote: 'Tarif: C0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+- id: S1-125
+  kind: rule
+  statement: 'Married, minor child not in the same household, shared custody and alternating care: digit 1 if the
+    person liable to source tax is the main financial contributor, 0 if the other parent is.'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__custody
+  - S1:child-N__alternatingCustody
+  - S1:child-N__mainFinancialContributor
+  - S1:leaf:570
+  - S1:leaf:572
+  quote: 'Tarif: C1Y ... Tarif: C0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+- id: S1-126
+  kind: rule
+  statement: 'Child of age in first education not in the same household: counts if mainly (more than 50%) supported;
+    single persons then get A1 (not H1), married B1/C1. If not mainly supported: digit 0.'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__financiallySupported
+  - S1:leaf:190
+  - S1:leaf:306
+  - S1:leaf:192
+  - S1:leaf:232
+  quote: 'Tarif: A1Y ... Tarif: B1Y ... Tarif: A0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+- id: S1-127
+  kind: rule
+  statement: 'Child of age in first education in the same household, no common household with the other parent:
+    counts if mainly supported (single: H1), otherwise digit 0.'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__household
+  - S1:child-N__financiallySupported
+  - S1:leaf:340
+  - S1:leaf:344
+  - S1:leaf:375
+  quote: 'Tarif: H1Y ... Tarif: A0Y ... Tarif: C0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+- id: S1-128
+  kind: rule
+  statement: 'Child of age in first education in the same household with a common household with the other parent:
+    married persons get digit 1 (C1/B1); single persons get H1 if they are the main financial contributor, A0 if
+    the other parent is.'
+  evidence:
+  - S1:child-N__childGroup
+  - S1:child-N__childInSameHousehold
+  - S1:child-N__household
+  - S1:child-N__mainFinancialContributor
+  - S1:leaf:225
+  - S1:leaf:333
+  - S1:leaf:331
+  quote: 'Tarif: C1Y ... Tarif: H1Y ... Tarif: A0Y'
+  who: zh_source_tax
+  concept: tax.tariff_code
+  supersedes: []
+  confidence: medium
+  note: Observed on end states with main residence in Switzerland; the same child answers give the same digit for
+    other residences. Derived from the crawled end states (catalog.json answers per leaf); the tree.md prints only
+    one of the 6 child-block variants.
+coverage:
+- unit: S1:incomeType
+  claims:
+  - S1-001
+  - S1-002
+  - S1-003
+  - S1-004
+  - S1-007
+  - S1-010
+  - S1-013
+  - S1-016
+  - S1-022
+  - S1-069
+  - S1-077
+  - S1-081
+  - S1-085
+  - S1-089
+  - S1-093
+  - S1-103
+- unit: S1:civilStatus
+  claims:
+  - S1-005
+  - S1-006
+  - S1-007
+  - S1-016
+  - S1-040
+  - S1-052
+  - S1-065
+  - S1-099
+  - S1-100
+  - S1-101
+  - S1-102
+  - S1-120
+- unit: S1:centerOfLife__residenceInSwitzerland
+  claims:
+  - S1-004
+  - S1-008
+  - S1-009
+  - S1-010
+  - S1-019
+  - S1-068
+  - S1-084
+  - S1-094
+  - S1-097
+- unit: S1:religiousAffiliation
+  claims:
+  - S1-011
+  - S1-012
+  - S1-013
+  - S1-104
+- unit: S1:partnerEmployed
+  claims:
+  - S1-014
+  - S1-015
+  - S1-016
+  - S1-101
+  - S1-102
+- unit: S1:centerOfLife__country
+  claims:
+  - S1-017
+  - S1-018
+  - S1-019
+  - S1-068
+  - S1-072
+  - S1-076
+  - S1-084
+  - S1-088
+  - S1-090
+  - S1-091
+  - S1-092
+  - S1-093
+  - S1-094
+  - S1-095
+  - S1-096
+  - S1-098
+  - S1-106
+  - S1-107
+  - S1-108
+  - S1-109
+  - S1-110
+  - S1-111
+  - S1-112
+  - S1-113
+  - S1-114
+  - S1-115
+- unit: S1:withChildren
+  claims:
+  - S1-020
+  - S1-021
+  - S1-022
+  - S1-023
+  - S1-024
+  - S1-025
+  - S1-029
+  - S1-100
+  - S1-105
+- unit: S1:centerOfLife__dailyReturnToGermany
+  claims:
+  - S1-066
+  - S1-067
+  - S1-068
+  - S1-069
+  - S1-072
+  - S1-076
+  - S1-080
+  - S1-095
+  - S1-106
+  - S1-107
+  - S1-108
+  - S1-109
+  - S1-110
+  - S1-111
+  - S1-112
+  - S1-113
+  - S1-114
+  - S1-115
+- unit: S1:child-N__childGroup
+  claims:
+  - S1-024
+  - S1-025
+  - S1-026
+  - S1-027
+  - S1-028
+  - S1-029
+  - S1-032
+  - S1-033
+  - S1-036
+  - S1-039
+  - S1-043
+  - S1-044
+  - S1-047
+  - S1-048
+  - S1-051
+  - S1-055
+  - S1-056
+  - S1-057
+  - S1-060
+  - S1-105
+  - S1-116
+  - S1-117
+  - S1-118
+  - S1-119
+  - S1-120
+  - S1-121
+  - S1-122
+  - S1-123
+  - S1-124
+  - S1-125
+  - S1-126
+  - S1-127
+  - S1-128
+- unit: S1:centerOfLife__dailyReturnToLiechtenstein
+  claims:
+  - S1-082
+  - S1-083
+  - S1-084
+  - S1-085
+  - S1-088
+  - S1-090
+  - S1-091
+  - S1-092
+  - S1-093
+- unit: S1:centerOfLife__gre1_gre2
+  claims:
+  - S1-070
+  - S1-071
+  - S1-072
+  - S1-106
+  - S1-107
+- unit: S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
+  claims:
+  - S1-073
+  - S1-074
+  - S1-075
+  - S1-076
+  - S1-077
+  - S1-080
+  - S1-108
+  - S1-109
+  - S1-110
+- unit: S1:child-N__childInSameHousehold
+  claims:
+  - S1-030
+  - S1-031
+  - S1-032
+  - S1-033
+  - S1-036
+  - S1-039
+  - S1-043
+  - S1-044
+  - S1-047
+  - S1-048
+  - S1-051
+  - S1-055
+  - S1-056
+  - S1-057
+  - S1-060
+  - S1-117
+  - S1-118
+  - S1-119
+  - S1-120
+  - S1-121
+  - S1-122
+  - S1-123
+  - S1-124
+  - S1-125
+  - S1-126
+  - S1-127
+  - S1-128
+- unit: S1:centerOfLife__moreThanFortyFiveNonReturnDays
+  claims:
+  - S1-086
+  - S1-087
+  - S1-088
+  - S1-089
+  - S1-091
+  - S1-092
+  - S1-093
+- unit: S1:centerOfLife__gre3
+  claims:
+  - S1-078
+  - S1-079
+  - S1-080
+  - S1-081
+  - S1-109
+  - S1-110
+- unit: S1:child-N__parentalCareCustody
+  claims:
+  - S1-034
+  - S1-035
+  - S1-036
+  - S1-048
+  - S1-057
+  - S1-063
+  - S1-064
+  - S1-117
+  - S1-118
+  - S1-119
+  - S1-120
+- unit: S1:child-N__parentalCare
+  claims:
+  - S1-037
+  - S1-038
+  - S1-039
+  - S1-040
+  - S1-052
+  - S1-056
+  - S1-062
+  - S1-122
+  - S1-123
+- unit: S1:child-N__financiallySupported
+  claims:
+  - S1-041
+  - S1-042
+  - S1-043
+  - S1-044
+  - S1-126
+  - S1-127
+- unit: S1:child-N__household
+  claims:
+  - S1-044
+  - S1-045
+  - S1-046
+  - S1-047
+  - S1-048
+  - S1-057
+  - S1-060
+  - S1-063
+  - S1-064
+  - S1-065
+  - S1-118
+  - S1-119
+  - S1-120
+  - S1-127
+  - S1-128
+- unit: S1:child-N__custody
+  claims:
+  - S1-040
+  - S1-049
+  - S1-050
+  - S1-051
+  - S1-052
+  - S1-055
+  - S1-061
+  - S1-124
+  - S1-125
+- unit: S1:child-N__alternatingCustody
+  claims:
+  - S1-053
+  - S1-054
+  - S1-055
+  - S1-056
+  - S1-057
+  - S1-061
+  - S1-062
+  - S1-064
+  - S1-120
+  - S1-121
+  - S1-122
+  - S1-123
+  - S1-124
+  - S1-125
+- unit: S1:child-N__mainFinancialContributor
+  claims:
+  - S1-058
+  - S1-059
+  - S1-060
+  - S1-061
+  - S1-062
+  - S1-063
+  - S1-064
+  - S1-065
+  - S1-119
+  - S1-121
+  - S1-123
+  - S1-125
+  - S1-128
