@@ -1,0 +1,16 @@
+# requirements/<process>/scenarios.yaml — executed by pipeline/checks/run_checks.py
+scenarios:
+  - id: julia_start_mid_month
+    description: "First working day moves to the 15th; insurance starts on the 1st of the next month"
+    sources: [S3:T-26, S3:T-28]
+    assumed: [first_name, last_name, date_of_birth]    # answers not given by the source
+    answers:                     # question id -> value (dates ISO YYYY-MM-DD; lists = list of dicts)
+      first_working_day: "2026-03-15"
+    expect:                      # any item id -> value
+      insurance_start_date: "2026-04-01"
+      asked: [first_working_day]
+      not_asked: []
+      outputs:
+        pension_fund:
+          S2:P-01.insurance_start_date: "01.04.2026"
+      calculator_result: not_applicable   # or the exact result line, e.g. "Tarif: A0N"

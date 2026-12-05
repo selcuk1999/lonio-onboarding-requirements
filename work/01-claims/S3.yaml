@@ -1,0 +1,657 @@
+# Stage 1 output: claims extracted from S3 (HR meeting transcript)
+source: S3
+source_snapshot: 1638b5cef9ef83b1b1983fd9bba563829795409b240d35f11d4ddf390c05420e
+claims:
+  - id: S3-001
+    kind: requirement
+    statement: >-
+      New employees should give all their information once, so that HR no longer has to chase
+      them for the same information several times.
+    evidence: [S3:T-03, S3:T-04]
+    quote: "We want your new employees to give us everything once, so that you stop chasing them for the same information three times. ... Yes, please."
+    who: hr_employer
+    concept: product.single_entry
+    supersedes: []
+    confidence: high
+    note: "Stated by Leo (product) as the goal; Anna agrees."
+
+  - id: S3-002
+    kind: requirement
+    statement: >-
+      The product should know up front who has to answer the source-tax questions, instead of
+      sending the whole source-tax questionnaire to everybody (Swiss employees are annoyed by it).
+    evidence: [S3:T-08]
+    quote: "I never know up front who has to answer those questions. So I send the whole questionnaire to everybody, and the Swiss people get annoyed, and they call me."
+    who: hr_employer
+    concept: source_tax.ask_only_if_liable
+    supersedes: []
+    confidence: medium
+    note: "Implied from the stated pain point; Anna does not phrase it as an explicit request."
+
+  - id: S3-003
+    kind: rule
+    statement: >-
+      All non-Swiss employees (anyone without a Swiss passport) are subject to source tax and must
+      answer the source-tax questions.
+    evidence: [S3:T-09, S3:T-10]
+    quote: "All the non-Swiss employees. Simple as that. If you don't have a Swiss passport, you do source tax."
+    who: zh_source_tax
+    concept: source_tax.liable
+    supersedes: []
+    confidence: high
+    note: "Corrected later in the meeting (C permit exception in T-38, spouse exception in T-44); see S3-023, S3-029."
+
+  - id: S3-004
+    kind: rule
+    statement: >-
+      Swiss employees (Swiss passport holders) do not have to answer the source-tax questions.
+    evidence: [S3:T-08, S3:T-10]
+    quote: "the Swiss people get annoyed ... If you don't have a Swiss passport, you do source tax."
+    who: zh_source_tax
+    concept: source_tax.liable
+    supersedes: []
+    confidence: medium
+    note: "Implied by 'all the non-Swiss employees' and the Swiss being annoyed by the questionnaire. Corrected in T-48 for Swiss living abroad (S3-037)."
+
+  - id: S3-005
+    kind: data_need
+    statement: >-
+      Whether the employee has a Swiss passport (nationality) is needed to decide who must answer
+      the source-tax questions.
+    evidence: [S3:T-10]
+    quote: "If you don't have a Swiss passport, you do source tax."
+    who: zh_source_tax
+    concept: person.nationality
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-006
+    kind: data_need
+    statement: >-
+      The source-tax questionnaire is the Zurich canton's online calculator, which produces the
+      tariff code; HR needs the employee's answers to its questions.
+    evidence: [S3:T-12]
+    quote: "I use the Zurich calculator on the canton's website. The one that gives you the tariff code. I sit with the answers and click through it."
+    who: zh_source_tax
+    concept: source_tax.tariff_code
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-007
+    kind: rule
+    statement: >-
+      The Zurich calculator is used for every employee (regardless of canton), and this is kept for now.
+    evidence: [S3:T-12, S3:T-13]
+    quote: "For everybody I use Zurich, by the way. I know it's not exactly how it works, but that's what we do for now. ... We'll keep that for now."
+    who: zh_source_tax
+    concept: source_tax.canton
+    supersedes: []
+    confidence: high
+    note: "Anna acknowledges this is not exactly how it works; Leo agrees to keep it for now. Simplification, may be revisited."
+
+  - id: S3-008
+    kind: data_need
+    statement: >-
+      HR needs the employee's postal address, because HR posts a lot of documents to employees.
+    evidence: [S3:T-14]
+    quote: "Yes, I need the address, obviously. ... We post a lot of documents to people, so it has to be complete."
+    who: hr_employer
+    concept: person.address
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-009
+    kind: format
+    statement: >-
+      The address must be complete: street, house number, postcode, town and country.
+    evidence: [S3:T-14]
+    quote: "The full address. Street, number, postcode, town, country."
+    who: hr_employer
+    concept: person.address
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-010
+    kind: format
+    statement: >-
+      Nothing beyond a normal postal address is needed: the address as one would write it on an envelope.
+    evidence: [S3:T-15, S3:T-16]
+    quote: "No, no. Just a normal address, the way you would write it on an envelope."
+    who: hr_employer
+    concept: person.address
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-011
+    kind: requirement
+    statement: >-
+      The form should ask the employee for a photo, to be used for badges.
+    evidence: [S3:T-17, S3:T-18]
+    quote: "For the badges. ... Could the form ask for a photo?"
+    who: hr_employer
+    concept: person.photo
+    supersedes: []
+    confidence: high
+    note: "Withdrawn later in the meeting (T-20); see S3-012."
+
+  - id: S3-012
+    kind: exclusion
+    statement: >-
+      No photo for now: the badge system changes next year; the photo is to be discussed next year.
+    evidence: [S3:T-20, S3:T-21]
+    quote: "Let's not do that now. Forget the photo for the moment, we'll talk about it next year. ... Okay, no photo."
+    who: hr_employer
+    concept: person.photo
+    supersedes: [S3-011]
+    confidence: high
+    note: "Deferred, not permanently excluded."
+
+  - id: S3-013
+    kind: data_need
+    statement: >-
+      The employee's first working day (start date) is needed for the pension fund; it is the
+      most important item.
+    evidence: [S3:T-23, S3:T-24]
+    quote: "I always need to know when the person starts. I need their first working day. That's the number one thing"
+    who: pension_fund
+    concept: employment.first_working_day
+    supersedes: []
+    confidence: high
+    note: "Also needed by HR itself."
+
+  - id: S3-014
+    kind: requirement
+    statement: >-
+      The employee is asked to confirm the first working day, because it changes often
+      (e.g. people negotiate an earlier exit from their old employer).
+    evidence: [S3:T-24, S3:T-26]
+    quote: "I ask them to confirm it, because it moves more often than you'd think. ... People negotiate with their old employer, they get out a week earlier."
+    who: hr_employer
+    concept: employment.first_working_day
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-015
+    kind: rule
+    statement: >-
+      Pension fund insurance starts on the first of the month following the first working day.
+    evidence: [S3:T-26]
+    quote: "insurance starts on the first of the following month"
+    who: pension_fund
+    concept: pension.insurance_start
+    supersedes: []
+    confidence: high
+    note: "Refined in T-28 (start exactly on the 1st); see S3-017."
+
+  - id: S3-016
+    kind: example
+    statement: >-
+      Julia: moved her first working day to 15 March; her pension insurance start was therefore
+      1 April. HR did not update the date, the fund had a wrong date, HR received an unfriendly
+      letter and it took weeks to fix.
+    evidence: [S3:T-26, S3:T-28]
+    quote: "She moved her first working day to the 15th of March, and I didn't update it. ... So for her that was the first of April, and I had entered something else. I got a very unfriendly letter. ... It took weeks to fix."
+    who: pension_fund
+    concept: pension.insurance_start
+    supersedes: []
+    confidence: high
+    note: "Test case: first working day 15 March -> insurance start 1 April."
+
+  - id: S3-017
+    kind: rule
+    statement: >-
+      If the first working day is exactly the first of a month, pension insurance starts on that day.
+    evidence: [S3:T-26, S3:T-28]
+    quote: "insurance starts on the first of the following month ... Unless somebody starts exactly on the first, of course, then it's just that day."
+    who: pension_fund
+    concept: pension.insurance_start
+    supersedes: [S3-015]
+    confidence: high
+    note: "Correction of S3-015: first of the following month, unless the start is on the 1st."
+
+  - id: S3-018
+    kind: data_need
+    statement: >-
+      The pension fund asks for the employee's civil status.
+    evidence: [S3:T-31, S3:T-32]
+    quote: "Yes, the civil status. They ask for that."
+    who: pension_fund
+    concept: person.civil_status
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-019
+    kind: condition
+    statement: >-
+      If the employee is married, the pension fund wants the date of birth of the husband or wife.
+    evidence: [S3:T-32]
+    quote: "if someone is married, they want the date of birth of the husband or wife."
+    who: pension_fund
+    concept: spouse.date_of_birth
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-020
+    kind: option_list
+    statement: >-
+      Civil status options in the pension fund's list, as Anna remembers them: single, married,
+      divorced, widowed.
+    evidence: [S3:T-33, S3:T-34]
+    quote: "I'd have to look. You'll see it in the screenshots. Single, married, divorced, I think widowed."
+    who: pension_fund
+    concept: person.civil_status
+    supersedes: []
+    confidence: low
+    note: "Hedged ('I'd have to look', 'I think widowed'); defers to the portal screenshots (S2). Registered partnership not mentioned as an option, see S3-021/S3-022."
+
+  - id: S3-021
+    kind: example
+    statement: >-
+      Daniel, in finance, is in a registered partnership. He was entered into the fund before
+      Anna's time; how is not known.
+    evidence: [S3:T-34, S3:T-36]
+    quote: "we do have one colleague in a registered partnership. Daniel, in finance. ... That was before my time."
+    who: pension_fund
+    concept: person.civil_status
+    supersedes: []
+    confidence: high
+    note: "Test case for registered partnership."
+
+  - id: S3-022
+    kind: unknown
+    statement: >-
+      It is unknown how the pension fund's screen handles a registered partnership, and whether the
+      fund wants the partner's details too.
+    evidence: [S3:T-36]
+    quote: "I honestly don't know what the fund's screen does in that case, or if they want the partner's details too."
+    who: pension_fund
+    concept: person.civil_status
+    supersedes: []
+    confidence: high
+    note: "Open question for the reconciler; may be answered by S2."
+
+  - id: S3-023
+    kind: rule
+    statement: >-
+      Non-Swiss employees with a C permit are not subject to source tax; they are treated like
+      Swiss people. Source tax applies to non-Swiss employees without a C permit.
+    evidence: [S3:T-38, S3:T-39, S3:T-40]
+    quote: "No, that's actually not right. ... So, not the people with a C permit. They're treated like Swiss people for this. ... Okay, so non-Swiss, but not with a C permit. Is that everything? ... I think so."
+    who: zh_source_tax
+    concept: source_tax.liable
+    supersedes: [S3-003]
+    confidence: high
+    note: "Correction of T-10. Anna's 'I think so' on completeness was itself extended later (T-44, T-48)."
+
+  - id: S3-024
+    kind: example
+    statement: >-
+      Maria, in sales: Portuguese, C permit, not subject to source tax.
+    evidence: [S3:T-38]
+    quote: "I'm thinking of Maria in sales, she's Portuguese, and she doesn't do source tax at all. She has a C permit."
+    who: zh_source_tax
+    concept: source_tax.liable
+    supersedes: []
+    confidence: high
+    note: "Test case: non-Swiss with C permit -> no source tax."
+
+  - id: S3-025
+    kind: data_need
+    statement: >-
+      The employee's residence permit type (e.g. C permit) is needed to decide whether they are
+      subject to source tax.
+    evidence: [S3:T-38]
+    quote: "not the people with a C permit"
+    who: zh_source_tax
+    concept: person.residence_permit
+    supersedes: []
+    confidence: medium
+    note: "Implied by the C-permit exception; the need to ask is not stated as such."
+
+  - id: S3-026
+    kind: exclusion
+    statement: >-
+      Laptops and other IT equipment are out of scope of the onboarding form; IT has its own process.
+    evidence: [S3:T-41, S3:T-42]
+    quote: "IT does laptops, they have their own process, keep them out of this, please."
+    who: hr_employer
+    concept: product.it_equipment
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-027
+    kind: requirement
+    statement: >-
+      The form should remind employees to bring their permit (on the first day).
+    evidence: [S3:T-42, S3:T-43]
+    quote: "What I would love is if the form could remind people to bring their permit. Half of them forget. ... We can look at the wording later."
+    who: hr_employer
+    concept: product.reminder_bring_permit
+    supersedes: []
+    confidence: high
+    note: "Wording to be decided later. Presumably only relevant to employees who have a permit; not stated."
+
+  - id: S3-028
+    kind: condition
+    statement: >-
+      If the employee is married, the source-tax calculator asks additional questions, e.g. whether
+      the husband or wife works.
+    evidence: [S3:T-43, S3:T-44]
+    quote: "It changes the questions in the calculator, yes. Whether the husband or wife works."
+    who: zh_source_tax
+    concept: spouse.employed
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-029
+    kind: rule
+    statement: >-
+      An employee married to a Swiss person, or to a person with a C permit, where that spouse lives
+      in Switzerland, is not subject to source tax.
+    evidence: [S3:T-44]
+    quote: "it also changes who has to do it at all. If you're married to someone Swiss, or to someone with a C permit, and that person lives here, then you don't do source tax either."
+    who: zh_source_tax
+    concept: source_tax.liable
+    supersedes: [S3-023]
+    confidence: high
+    note: "Adds an exception to S3-023 (non-Swiss without C permit). HR currently checks this by hand."
+
+  - id: S3-030
+    kind: example
+    statement: >-
+      Tomás, in logistics: Brazilian, B permit, wife is Swiss, they live in Winterthur; not subject
+      to source tax.
+    evidence: [S3:T-44]
+    quote: "Tomás in logistics, for example. Brazilian, B permit, but his wife is Swiss, and they live in Winterthur. So no source tax for him."
+    who: zh_source_tax
+    concept: source_tax.liable
+    supersedes: []
+    confidence: high
+    note: "Test case: non-Swiss, B permit, married to Swiss spouse living in CH -> no source tax."
+
+  - id: S3-031
+    kind: condition
+    statement: >-
+      If the employee is married, information about the spouse is needed to decide source-tax liability.
+    evidence: [S3:T-44, S3:T-45, S3:T-46]
+    quote: "So you need to know about the spouse as well. ... Yes."
+    who: zh_source_tax
+    concept: spouse
+    supersedes: []
+    confidence: high
+    note: "HR currently asks by email and it takes forever."
+
+  - id: S3-032
+    kind: data_need
+    statement: >-
+      The spouse's nationality is needed.
+    evidence: [S3:T-46]
+    quote: "Their nationality"
+    who: zh_source_tax
+    concept: spouse.nationality
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-033
+    kind: data_need
+    statement: >-
+      The spouse's residence permit is needed.
+    evidence: [S3:T-46]
+    quote: "their permit if they have one"
+    who: zh_source_tax
+    concept: spouse.residence_permit
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-034
+    kind: condition
+    statement: >-
+      The spouse's permit is only needed if the spouse has one.
+    evidence: [S3:T-46]
+    quote: "their permit if they have one"
+    who: zh_source_tax
+    concept: spouse.residence_permit
+    supersedes: []
+    confidence: medium
+    note: "Who has a permit is not defined in the source (presumably non-Swiss spouses)."
+
+  - id: S3-035
+    kind: data_need
+    statement: >-
+      Whether the spouse lives in Switzerland is needed.
+    evidence: [S3:T-46]
+    quote: "and that they live here"
+    who: zh_source_tax
+    concept: spouse.lives_in_switzerland
+    supersedes: []
+    confidence: high
+    note: ""
+
+  - id: S3-036
+    kind: rule
+    statement: >-
+      Employees who live abroad and work in Switzerland are always subject to source tax.
+    evidence: [S3:T-48, S3:T-49, S3:T-50]
+    quote: "Those people do source tax because they work here and they don't live here. ... So someone living abroad and working here always does it? ... Yes."
+    who: zh_source_tax
+    concept: source_tax.liable
+    supersedes: []
+    confidence: high
+    note: "Added after Anna had said the list was complete (T-40, T-48). 'Always' may override the C-permit and spouse exceptions (S3-023, S3-029) for people living abroad; reconciler to decide."
+
+  - id: S3-037
+    kind: rule
+    statement: >-
+      For employees living abroad, nationality does not matter: even Swiss citizens living abroad
+      are subject to source tax.
+    evidence: [S3:T-48]
+    quote: "And there it doesn't matter what passport you have, by the way. Stefan is actually Swiss, and he still has it."
+    who: zh_source_tax
+    concept: source_tax.liable
+    supersedes: [S3-004]
+    confidence: high
+    note: "Corrects the implicit 'Swiss never do source tax' (S3-004)."
+
+  - id: S3-038
+    kind: data_need
+    statement: >-
+      Whether the employee lives in Switzerland or abroad (country of residence) is needed to
+      decide source-tax liability.
+    evidence: [S3:T-48]
+    quote: "Oh, the people living abroad. ... they work here and they don't live here."
+    who: zh_source_tax
+    concept: person.residence_country
+    supersedes: []
+    confidence: medium
+    note: "Implied by the rule; may overlap with the address country (S3-009)."
+
+  - id: S3-039
+    kind: example
+    statement: >-
+      Stefan: lives in Konstanz (across the border), is Swiss, and is subject to source tax.
+    evidence: [S3:T-48]
+    quote: "Stefan lives in Konstanz ... Stefan is actually Swiss, and he still has it."
+    who: zh_source_tax
+    concept: source_tax.liable
+    supersedes: []
+    confidence: high
+    note: "Test case: Swiss living abroad -> source tax."
+
+  - id: S3-040
+    kind: example
+    statement: >-
+      A woman in the warehouse lives in Liechtenstein and is subject to source tax (nationality not given).
+    evidence: [S3:T-48]
+    quote: "there's a woman in the warehouse who lives in Liechtenstein. Those people do source tax"
+    who: zh_source_tax
+    concept: source_tax.liable
+    supersedes: []
+    confidence: high
+    note: "Test case: lives in Liechtenstein -> source tax. Name and nationality not given."
+
+  - id: S3-041
+    kind: condition
+    statement: >-
+      For employees living abroad, the source-tax calculator asks more questions.
+    evidence: [S3:T-50, S3:T-51]
+    quote: "with them the calculator gets much more complicated, there are more questions. ... the calculator will tell us."
+    who: zh_source_tax
+    concept: source_tax.questions_residents_abroad
+    supersedes: []
+    confidence: high
+    note: "Which questions is left to the calculator (S1)."
+
+  - id: S3-042
+    kind: unknown
+    statement: >-
+      Germany has its own forms for people living there; Anna does not remember what they are called.
+    evidence: [S3:T-50]
+    quote: "Germany has its own forms, I can never remember what they're called."
+    who: zh_source_tax
+    concept: source_tax.germany_forms
+    supersedes: []
+    confidence: low
+    note: "Vague; form names unknown. Relevant to e.g. Stefan (Konstanz)."
+
+coverage:
+  - unit: S3:T-01
+    claims: []
+    no_claim_reason: small talk (audio check)
+  - unit: S3:T-02
+    claims: []
+    no_claim_reason: small talk (meeting room)
+  - unit: S3:T-03
+    claims: [S3-001]
+  - unit: S3:T-04
+    claims: [S3-001]
+  - unit: S3:T-05
+    claims: []
+    no_claim_reason: question about hiring volume, not about what we ask the employee
+  - unit: S3:T-06
+    claims: []
+    no_claim_reason: hiring volume and company size, not about what we ask the employee
+  - unit: S3:T-07
+    claims: []
+    no_claim_reason: question only; answered in T-08
+  - unit: S3:T-08
+    claims: [S3-002, S3-004]
+  - unit: S3:T-09
+    claims: [S3-003]
+  - unit: S3:T-10
+    claims: [S3-003, S3-004, S3-005]
+  - unit: S3:T-11
+    claims: []
+    no_claim_reason: question only; answered in T-12
+  - unit: S3:T-12
+    claims: [S3-006, S3-007]
+  - unit: S3:T-13
+    claims: [S3-007]
+  - unit: S3:T-14
+    claims: [S3-008, S3-009]
+  - unit: S3:T-15
+    claims: [S3-010]
+  - unit: S3:T-16
+    claims: [S3-010]
+  - unit: S3:T-17
+    claims: [S3-011]
+  - unit: S3:T-18
+    claims: [S3-011]
+  - unit: S3:T-19
+    claims: []
+    no_claim_reason: question only; answered in T-20
+  - unit: S3:T-20
+    claims: [S3-012]
+  - unit: S3:T-21
+    claims: [S3-012]
+  - unit: S3:T-22
+    claims: []
+    no_claim_reason: names the pension fund and announces screenshots (source S2); no claim about what we ask
+  - unit: S3:T-23
+    claims: [S3-013]
+  - unit: S3:T-24
+    claims: [S3-013, S3-014]
+  - unit: S3:T-25
+    claims: []
+    no_claim_reason: question only; answered in T-26
+  - unit: S3:T-26
+    claims: [S3-014, S3-015, S3-016, S3-017]
+  - unit: S3:T-27
+    claims: []
+    no_claim_reason: interjection
+  - unit: S3:T-28
+    claims: [S3-016, S3-017]
+  - unit: S3:T-29
+    claims: []
+    no_claim_reason: interruption
+  - unit: S3:T-30
+    claims: []
+    no_claim_reason: recap of the Julia story, no new content
+  - unit: S3:T-31
+    claims: [S3-018]
+  - unit: S3:T-32
+    claims: [S3-018, S3-019]
+  - unit: S3:T-33
+    claims: [S3-020]
+  - unit: S3:T-34
+    claims: [S3-020, S3-021]
+  - unit: S3:T-35
+    claims: []
+    no_claim_reason: question only; answered in T-36
+  - unit: S3:T-36
+    claims: [S3-021, S3-022]
+  - unit: S3:T-37
+    claims: []
+    no_claim_reason: Leo recalls the earlier statement (T-10), no new content
+  - unit: S3:T-38
+    claims: [S3-023, S3-024, S3-025]
+  - unit: S3:T-39
+    claims: [S3-023]
+  - unit: S3:T-40
+    claims: [S3-023]
+  - unit: S3:T-41
+    claims: [S3-026]
+  - unit: S3:T-42
+    claims: [S3-026, S3-027]
+  - unit: S3:T-43
+    claims: [S3-027, S3-028]
+  - unit: S3:T-44
+    claims: [S3-028, S3-029, S3-030, S3-031]
+  - unit: S3:T-45
+    claims: [S3-031]
+  - unit: S3:T-46
+    claims: [S3-031, S3-032, S3-033, S3-034, S3-035]
+  - unit: S3:T-47
+    claims: []
+    no_claim_reason: question only; answered in T-48
+  - unit: S3:T-48
+    claims: [S3-036, S3-037, S3-038, S3-039, S3-040]
+  - unit: S3:T-49
+    claims: [S3-036]
+  - unit: S3:T-50
+    claims: [S3-036, S3-041, S3-042]
+  - unit: S3:T-51
+    claims: [S3-041]
+  - unit: S3:T-52
+    claims: []
+    no_claim_reason: project timing, not about what we ask the employee
+  - unit: S3:T-53
+    claims: []
+    no_claim_reason: project timing, not about what we ask the employee
+  - unit: S3:T-54
+    claims: []
+    no_claim_reason: closing; screenshots to follow
+  - unit: S3:T-55
+    claims: []
+    no_claim_reason: closing

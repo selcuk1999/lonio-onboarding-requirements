@@ -1,0 +1,322 @@
+# Stage 1 claims for S2 (pension portal screenshots).
+# No sources/S2-pension-portal/snapshot.meta exists; source_snapshot is the sha256 of screens.md.
+source: S2
+source_snapshot: sha256:20bccb752272f9111e7889102cf10f7e73c7a4535b8ea2b459fba60f42d6b9f7
+claims:
+  # ---------- context ----------
+  - id: S2-001
+    kind: rule
+    statement: >-
+      New employees are registered with the pension fund (Pensionskasse Muster) by the employer,
+      through the employer portal form "Register new employee" under "Insured persons".
+    evidence: [S2:P-01.portal_name, S2:P-01.top_navigation, S2:P-01.breadcrumb, S2:P-01.form_title]
+    quote: "Employer portal · Muster AG … Home > Insured persons > Register new employee"
+    who: pension_fund
+    concept: pension.registration_channel
+    supersedes: []
+    confidence: medium
+    note: "Context read from page header and breadcrumb; the screenshots do not state this as a rule."
+
+  # ---------- First name ----------
+  - id: S2-002
+    kind: data_need
+    statement: The pension fund needs the employee's first name.
+    evidence: [S2:P-01.first_name]
+    quote: "First name"
+    who: pension_fund
+    concept: person.first_name
+    supersedes: []
+    confidence: high
+    note: "Free text input, no hint text."
+  - id: S2-003
+    kind: condition
+    statement: First name is always required (red asterisk; empty value gives the error "First name is required.").
+    evidence: [S2:P-01.first_name, S2:P-01.footer_note, S2:P-06.first_name]
+    quote: "First name is required."
+    who: pension_fund
+    concept: person.first_name
+    supersedes: []
+    confidence: high
+    note: ""
+
+  # ---------- Last name ----------
+  - id: S2-004
+    kind: data_need
+    statement: The pension fund needs the employee's last name.
+    evidence: [S2:P-01.last_name]
+    quote: "Last name"
+    who: pension_fund
+    concept: person.last_name
+    supersedes: []
+    confidence: high
+    note: "Free text input, no hint text."
+  - id: S2-005
+    kind: condition
+    statement: Last name is always required (red asterisk; empty value gives the error "Last name is required.").
+    evidence: [S2:P-01.last_name, S2:P-01.footer_note, S2:P-06.last_name]
+    quote: "Last name is required."
+    who: pension_fund
+    concept: person.last_name
+    supersedes: []
+    confidence: high
+    note: ""
+
+  # ---------- Date of birth ----------
+  - id: S2-006
+    kind: data_need
+    statement: The pension fund needs the employee's date of birth.
+    evidence: [S2:P-01.date_of_birth]
+    quote: "Date of birth"
+    who: pension_fund
+    concept: person.date_of_birth
+    supersedes: []
+    confidence: high
+    note: ""
+  - id: S2-007
+    kind: condition
+    statement: Date of birth is always required (red asterisk; empty value gives the error "Date of birth is required.").
+    evidence: [S2:P-01.date_of_birth, S2:P-01.footer_note, S2:P-06.date_of_birth]
+    quote: "Date of birth is required."
+    who: pension_fund
+    concept: person.date_of_birth
+    supersedes: []
+    confidence: high
+    note: ""
+  - id: S2-008
+    kind: format
+    statement: Date of birth is entered as DD.MM.YYYY.
+    evidence: [S2:P-01.date_of_birth, S2:P-03.date_of_birth]
+    quote: "DD.MM.YYYY"
+    who: pension_fund
+    concept: person.date_of_birth
+    supersedes: []
+    confidence: high
+    note: "Hint text; filled examples 14.02.1991 (P-03) and 03.09.1985 (P-05) follow it. No format-error message is shown."
+
+  # ---------- Canton ----------
+  - id: S2-009
+    kind: data_need
+    statement: The pension fund needs a canton for the employee (field "Canton" in the "Employee" section).
+    evidence: [S2:P-01.canton, S2:P-01.section_employee]
+    quote: "Canton"
+    who: pension_fund
+    concept: person.canton
+    supersedes: []
+    confidence: medium
+    note: "The label does not say which canton (residence, work place or other). Reconciler must decide the meaning."
+  - id: S2-010
+    kind: condition
+    statement: Canton is always required (red asterisk; no selection gives the error "Canton is required.").
+    evidence: [S2:P-01.canton, S2:P-01.footer_note, S2:P-06.canton]
+    quote: "Canton is required."
+    who: pension_fund
+    concept: person.canton
+    supersedes: []
+    confidence: high
+    note: "A closed dropdown showing the grey placeholder 'Please select' counts as empty (P-06)."
+  - id: S2-011
+    kind: option_list
+    statement: >-
+      Canton is chosen from exactly these 26 options, in this order: Aargau, Appenzell Ausserrhoden,
+      Appenzell Innerrhoden, Basel-Landschaft, Basel-Stadt, Bern, Fribourg, Geneva, Glarus, Graubünden,
+      Jura, Lucerne, Neuchâtel, Nidwalden, Obwalden, Schaffhausen, Schwyz, Solothurn, St. Gallen, Thurgau,
+      Ticino, Uri, Valais, Vaud, Zug, Zurich. "Please select" is a placeholder, not an option.
+    evidence: [S2:P-02.canton, S2:P-02]
+    quote: "Aargau … Appenzell Ausserrhoden … Appenzell Innerrhoden … Basel-Landschaft … Basel-Stadt … Bern … Fribourg … Geneva … Glarus … Graubünden … Jura … Lucerne … Neuchâtel … Nidwalden … Obwalden … Schaffhausen … Schwyz … Solothurn … St. Gallen … Thurgau … Ticino … Uri … Valais … Vaud … Zug … Zurich"
+    who: pension_fund
+    concept: person.canton
+    supersedes: []
+    confidence: high
+    note: "Labels are English exonyms (Geneva, Lucerne, Zurich). No option outside the 26 cantons is listed."
+
+  # ---------- Insurance start date ----------
+  - id: S2-012
+    kind: data_need
+    statement: The pension fund needs the insurance start date (in the "Insurance" section).
+    evidence: [S2:P-01.insurance_start_date, S2:P-01.section_insurance]
+    quote: "Insurance start date"
+    who: pension_fund
+    concept: pension.insurance_start_date
+    supersedes: []
+    confidence: high
+    note: "The screenshots do not say how it relates to the employment start date."
+  - id: S2-013
+    kind: condition
+    statement: Insurance start date is always required (red asterisk; empty value gives the error "Insurance start date is required.").
+    evidence: [S2:P-01.insurance_start_date, S2:P-01.footer_note, S2:P-06.insurance_start_date]
+    quote: "Insurance start date is required."
+    who: pension_fund
+    concept: pension.insurance_start_date
+    supersedes: []
+    confidence: high
+    note: ""
+  - id: S2-014
+    kind: format
+    statement: Insurance start date is entered as DD.MM.YYYY.
+    evidence: [S2:P-01.insurance_start_date]
+    quote: "DD.MM.YYYY. Must be the 1st of a month."
+    who: pension_fund
+    concept: pension.insurance_start_date
+    supersedes: []
+    confidence: high
+    note: "Hint text; filled examples 01.05.2026 (P-03) and 01.06.2026 (P-05) follow it."
+  - id: S2-015
+    kind: format
+    statement: Insurance start date must be the 1st of a month.
+    evidence: [S2:P-01.insurance_start_date, S2:P-03.insurance_start_date, S2:P-05.insurance_start_date]
+    quote: "Must be the 1st of a month."
+    who: pension_fund
+    concept: pension.insurance_start_date
+    supersedes: []
+    confidence: high
+    note: "Stated as hint text only; no screenshot shows the error for a date that is not the 1st, nor whether the portal rejects it."
+
+  # ---------- Civil status ----------
+  - id: S2-016
+    kind: data_need
+    statement: The pension fund needs the employee's civil status (in the "Insurance" section).
+    evidence: [S2:P-01.civil_status, S2:P-01.section_insurance]
+    quote: "Civil status"
+    who: pension_fund
+    concept: person.civil_status
+    supersedes: []
+    confidence: high
+    note: ""
+  - id: S2-017
+    kind: condition
+    statement: Civil status is always required (red asterisk; no selection gives the error "Civil status is required.").
+    evidence: [S2:P-01.civil_status, S2:P-01.footer_note, S2:P-06.civil_status]
+    quote: "Civil status is required."
+    who: pension_fund
+    concept: person.civil_status
+    supersedes: []
+    confidence: high
+    note: "A closed dropdown showing the grey placeholder 'Please select' counts as empty (P-06)."
+  - id: S2-018
+    kind: option_list
+    statement: >-
+      Civil status is chosen from exactly these 4 options, in this order: Single, Married, Divorced, Widowed.
+      "Please select" is a placeholder, not an option.
+    evidence: [S2:P-03.civil_status, S2:P-03]
+    quote: "Single … Married … Divorced … Widowed"
+    who: pension_fund
+    concept: person.civil_status
+    supersedes: []
+    confidence: high
+    note: ""
+
+  # ---------- Spouse's date of birth ----------
+  - id: S2-019
+    kind: data_need
+    statement: The pension fund needs the spouse's date of birth (in some cases, see conditions).
+    evidence: [S2:P-05.spouse_s_date_of_birth]
+    quote: "Spouse's date of birth"
+    who: pension_fund
+    concept: spouse.date_of_birth
+    supersedes: []
+    confidence: high
+    note: "Placed directly below Civil status in the 'Insurance' section."
+  - id: S2-020
+    kind: condition
+    statement: Spouse's date of birth is shown when Civil status = Married.
+    evidence: [S2:P-05.civil_status, S2:P-05.spouse_s_date_of_birth, S2:P-07.civil_status, S2:P-07.spouse_s_date_of_birth]
+    quote: "Married … Spouse's date of birth"
+    who: pension_fund
+    concept: spouse.date_of_birth
+    supersedes: []
+    confidence: medium
+    note: "Inferred by comparing screenshots (P-04 vs P-05). Seen only with Married; the screenshots do not show Divorced or Widowed selected."
+  - id: S2-021
+    kind: condition
+    statement: Spouse's date of birth is not shown when Civil status = Single.
+    evidence: [S2:P-04.civil_status, S2:P-04]
+    quote: "Single"
+    who: pension_fund
+    concept: spouse.date_of_birth
+    supersedes: []
+    confidence: high
+    note: "Evidence is the absence of the field in P-04 (Civil status = Single)."
+  - id: S2-022
+    kind: condition
+    statement: Spouse's date of birth is not shown while no Civil status is selected.
+    evidence: [S2:P-01.civil_status, S2:P-03.civil_status, S2:P-06.civil_status]
+    quote: "Please select (grey placeholder)"
+    who: pension_fund
+    concept: spouse.date_of_birth
+    supersedes: []
+    confidence: high
+    note: "Evidence is the absence of the field in P-01, P-03 and P-06."
+  - id: S2-023
+    kind: condition
+    statement: When shown, Spouse's date of birth is required (red asterisk; empty value gives the error "Spouse's date of birth is required.").
+    evidence: [S2:P-05.spouse_s_date_of_birth, S2:P-07.spouse_s_date_of_birth]
+    quote: "Spouse's date of birth is required."
+    who: pension_fund
+    concept: spouse.date_of_birth
+    supersedes: []
+    confidence: high
+    note: "In P-07 only this field is in error and no top banner is shown."
+  - id: S2-024
+    kind: format
+    statement: Spouse's date of birth is entered as DD.MM.YYYY (no 1st-of-month rule).
+    evidence: [S2:P-05.spouse_s_date_of_birth, S2:P-07.spouse_s_date_of_birth]
+    quote: "DD.MM.YYYY"
+    who: pension_fund
+    concept: spouse.date_of_birth
+    supersedes: []
+    confidence: high
+    note: "Filled example 22.11.1987 (P-05)."
+
+  # ---------- Examples ----------
+  - id: S2-025
+    kind: example
+    statement: >-
+      Lena Keller: date of birth 14.02.1991, canton Zurich, insurance start date 01.05.2026,
+      civil status Single. No Spouse's date of birth field is shown.
+    evidence: [S2:P-04, S2:P-03]
+    quote: "Lena … Keller … 14.02.1991 … Zurich … 01.05.2026 … Single"
+    who: pension_fund
+    concept: example.lena_keller
+    supersedes: []
+    confidence: high
+    note: "Screenshot does not show whether Register succeeds for this data."
+  - id: S2-026
+    kind: example
+    statement: >-
+      Marco Rossi: date of birth 03.09.1985, canton Bern, insurance start date 01.06.2026,
+      civil status Married, spouse's date of birth 22.11.1987.
+    evidence: [S2:P-05]
+    quote: "Marco … Rossi … 03.09.1985 … Bern … 01.06.2026 … Married … 22.11.1987"
+    who: pension_fund
+    concept: example.marco_rossi
+    supersedes: []
+    confidence: high
+    note: "Screenshot does not show whether Register succeeds for this data."
+  - id: S2-027
+    kind: example
+    statement: >-
+      Marco Rossi with civil status Married and an empty Spouse's date of birth: the field shows the
+      error "Spouse's date of birth is required."; all other fields are filled and show no error.
+    evidence: [S2:P-07]
+    quote: "Marco … Rossi … Married … Spouse's date of birth is required."
+    who: pension_fund
+    concept: example.marco_rossi_missing_spouse_dob
+    supersedes: []
+    confidence: high
+    note: ""
+
+coverage:
+  - unit: S2:P-01
+    claims: [S2-001, S2-002, S2-003, S2-004, S2-005, S2-006, S2-007, S2-008, S2-009, S2-010, S2-012, S2-013, S2-014, S2-015, S2-016, S2-017, S2-022]
+  - unit: S2:P-02
+    claims: [S2-011]
+  - unit: S2:P-03
+    claims: [S2-008, S2-015, S2-018, S2-022, S2-025]
+  - unit: S2:P-04
+    claims: [S2-021, S2-025]
+  - unit: S2:P-05
+    claims: [S2-015, S2-019, S2-020, S2-023, S2-024, S2-026]
+  - unit: S2:P-06
+    claims: [S2-003, S2-005, S2-007, S2-010, S2-013, S2-017, S2-022]
+  - unit: S2:P-07
+    claims: [S2-020, S2-023, S2-024, S2-027]

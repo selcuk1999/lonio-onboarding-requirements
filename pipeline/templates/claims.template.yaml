@@ -1,0 +1,33 @@
+# Stage 1 output format: work/01-claims/<SOURCE>.yaml
+# One file per source. Written by the claim-extractor agent, checked by pipeline/checks/check_claims.py.
+source: S3                       # S1 | S2 | S3 | ...
+source_snapshot: <sha256 or bundle id from sources/<S>/snapshot.meta>
+claims:
+  - id: S3-001                   # <SOURCE>-<nnn>, never reused; append-only across reruns where possible
+    kind: data_need              # see kinds below
+    statement: >-
+      HR needs the employee's full postal address: street, house number, postcode, town, country.
+    evidence: [S3:T-14, S3:T-16] # refs as defined in pipeline/templates/SPEC_FORMAT.md §4
+    quote: "The full address. Street, number, postcode, town, country."   # verbatim, shortest span that proves it
+    who: hr_employer             # who asks for it: hr_employer | pension_fund | zh_source_tax | unknown
+    concept: person.address      # proposed canonical concept key (entity.attribute); reconciler may rename
+    supersedes: []               # claim ids this one corrects (later statement replaces earlier one)
+    confidence: high             # high = stated plainly; medium = implied; low = ambiguous
+    note: ""                     # ambiguity, hedging ("I think"), or why confidence is not high
+
+# kinds
+#   data_need     a consumer needs a piece of information
+#   option_list   the allowed values of a piece of information (complete list, verbatim)
+#   format        the form of a value (date format, must be 1st of month, ...)
+#   condition     a piece of information is needed / shown only under a condition
+#   rule          a business rule that computes or decides something (e.g. who is liable for source tax)
+#   requirement   a requested behaviour of the onboarding product (e.g. confirm start date, remind to bring permit)
+#   exclusion     something explicitly not wanted / out of scope
+#   example       a concrete case that illustrates or tests a rule (Julia, Maria, Tomás, ...): keep the facts
+#   unknown       something the source says it does not know
+
+# Coverage block (MUST): every unit of the source is accounted for.
+coverage:
+  - unit: S3:T-01
+    claims: []                   # claim ids produced from this unit
+    no_claim_reason: small talk  # required when claims is empty

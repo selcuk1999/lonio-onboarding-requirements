@@ -1,0 +1,277 @@
+[
+ {
+  "speaker": "Leo",
+  "text": "Can you hear me okay? You're a bit quiet.",
+  "id": "T-01"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Is this better? I'm in the small meeting room, the big one is taken. Sorry, let me just close the door.",
+  "id": "T-02"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Much better. So, thanks for making the time. The idea today is simple. We want your new employees to give us everything once, so that you stop chasing them for the same information three times. I just want to understand what you need from them.",
+  "id": "T-03"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Yes, please. Right now it's a mess. I have a Word document, then an Excel file, and then I type everything into the portals by hand. Last month I spent a full afternoon on two new hires.",
+  "id": "T-04"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Okay. And how many people do you hire in a year?",
+  "id": "T-05"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Around twenty. More in summer. We're about a hundred and fifty people now, mostly here in Zurich.",
+  "id": "T-06"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Good. Let's start with the biggest pain. What takes you the most time?",
+  "id": "T-07"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Source tax, without any doubt. Because I never know up front who has to answer those questions. So I send the whole questionnaire to everybody, and the Swiss people get annoyed, and they call me.",
+  "id": "T-08"
+ },
+ {
+  "speaker": "Leo",
+  "text": "So who actually needs to answer them?",
+  "id": "T-09"
+ },
+ {
+  "speaker": "Anna",
+  "text": "All the non-Swiss employees. Simple as that. If you don't have a Swiss passport, you do source tax.",
+  "id": "T-10"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Okay, that's clear. And the questionnaire itself is what?",
+  "id": "T-11"
+ },
+ {
+  "speaker": "Anna",
+  "text": "I use the Zurich calculator on the canton's website. The one that gives you the tariff code. I sit with the answers and click through it. For everybody I use Zurich, by the way. I know it's not exactly how it works, but that's what we do for now.",
+  "id": "T-12"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Understood. We'll keep that for now. Let's leave source tax for a moment, I want to come back to it. What about the basics? Name, address, that kind of thing?",
+  "id": "T-13"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Yes, I need the address, obviously. The full address. Street, number, postcode, town, country. We post a lot of documents to people, so it has to be complete.",
+  "id": "T-14"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Anything else on the address?",
+  "id": "T-15"
+ },
+ {
+  "speaker": "Anna",
+  "text": "No, no. Just a normal address, the way you would write it on an envelope.",
+  "id": "T-16"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Great. Do you also want a photo? Some customers ask for one.",
+  "id": "T-17"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Oh, that would be so nice, actually. For the badges. Right now people come to reception and they take a picture with a phone, and it's always terrible. Could the form ask for a photo?",
+  "id": "T-18"
+ },
+ {
+  "speaker": "Leo",
+  "text": "It could. Do you want that from day one?",
+  "id": "T-19"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Hmm. Let me think. No, you know what, security is changing the badge system next year anyway. Let's not do that now. Forget the photo for the moment, we'll talk about it next year.",
+  "id": "T-20"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Okay, no photo. Now, the pension fund. How does that work today?",
+  "id": "T-21"
+ },
+ {
+  "speaker": "Anna",
+  "text": "We're with Pensionskasse Muster. They have a portal, it's quite old. I'll send you some screenshots of it after this call, that's easier than me explaining it.",
+  "id": "T-22"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Perfect. What do you need for the fund that you don't have?",
+  "id": "T-23"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Well, I always need to know when the person starts. I need their first working day. That's the number one thing, and I ask them to confirm it, because it moves more often than you'd think.",
+  "id": "T-24"
+ },
+ {
+  "speaker": "Leo",
+  "text": "It moves?",
+  "id": "T-25"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Oh yes. People negotiate with their old employer, they get out a week earlier. We had a problem with exactly that, with Julia. She moved her first working day to the 15th of March, and I didn't update it. And of course the fund then has the wrong date, because insurance starts on the first of the following month. So for her that was the first of April, and I had entered something else. I got a very unfriendly letter.",
+  "id": "T-26"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Ouch.",
+  "id": "T-27"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Yes. Unless somebody starts exactly on the first, of course, then it's just that day. Anyway. It took weeks to fix.",
+  "id": "T-28"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Sorry, one second, someone's at my door. [pause] Okay, I'm back, sorry. Where were we?",
+  "id": "T-29"
+ },
+ {
+  "speaker": "Anna",
+  "text": "The Julia story. It doesn't matter.",
+  "id": "T-30"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Right. What else about the employee affects the fund? Are they married, things like that?",
+  "id": "T-31"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Yes, the civil status. They ask for that. And if someone is married, they want the date of birth of the husband or wife.",
+  "id": "T-32"
+ },
+ {
+  "speaker": "Leo",
+  "text": "And what are the options in that list?",
+  "id": "T-33"
+ },
+ {
+  "speaker": "Anna",
+  "text": "I'd have to look. You'll see it in the screenshots. Single, married, divorced, I think widowed. But now that you ask, we do have one colleague in a registered partnership. Daniel, in finance.",
+  "id": "T-34"
+ },
+ {
+  "speaker": "Leo",
+  "text": "How did you enter him?",
+  "id": "T-35"
+ },
+ {
+  "speaker": "Anna",
+  "text": "That was before my time. I've never had to enter one myself. I honestly don't know what the fund's screen does in that case, or if they want the partner's details too.",
+  "id": "T-36"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Okay. Noted. Can I go back to source tax? You said all non-Swiss employees.",
+  "id": "T-37"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Yes. Well, wait. No, that's actually not right. I'm thinking of Maria in sales, she's Portuguese, and she doesn't do source tax at all. She has a C permit. So, not the people with a C permit. They're treated like Swiss people for this. I forget that because I do it so automatically.",
+  "id": "T-38"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Okay, so non-Swiss, but not with a C permit. Is that everything?",
+  "id": "T-39"
+ },
+ {
+  "speaker": "Anna",
+  "text": "I think so. Do you want some numbers on how long this takes? I could get that for you from our payroll person.",
+  "id": "T-40"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Sure, send it if it's easy. Do people need anything from you on the first day? Laptops, things like that? I just want to see if that belongs in the same form.",
+  "id": "T-41"
+ },
+ {
+  "speaker": "Anna",
+  "text": "IT does laptops, they have their own process, keep them out of this, please. They'd never agree anyway. What I would love is if the form could remind people to bring their permit. Half of them forget.",
+  "id": "T-42"
+ },
+ {
+  "speaker": "Leo",
+  "text": "We can look at the wording later. Let's see. What happens when someone's married, on the source tax side? Does that change anything?",
+  "id": "T-43"
+ },
+ {
+  "speaker": "Anna",
+  "text": "It changes the questions in the calculator, yes. Whether the husband or wife works. Oh, and that reminds me, it also changes who has to do it at all. If you're married to someone Swiss, or to someone with a C permit, and that person lives here, then you don't do source tax either. Tomás in logistics, for example. Brazilian, B permit, but his wife is Swiss, and they live in Winterthur. So no source tax for him. I always have to check that one by hand.",
+  "id": "T-44"
+ },
+ {
+  "speaker": "Leo",
+  "text": "So you need to know about the spouse as well.",
+  "id": "T-45"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Yes. Their nationality, their permit if they have one, and that they live here. I ask them by email, and it takes forever.",
+  "id": "T-46"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Okay. Anything else on who needs to do it? I'd rather hear all of it now.",
+  "id": "T-47"
+ },
+ {
+  "speaker": "Anna",
+  "text": "I think that's it. Let me look at my list. Hold on. [pause] Oh, the people living abroad. Sorry. We have a few who live across the border. Stefan lives in Konstanz, and there's a woman in the warehouse who lives in Liechtenstein. Those people do source tax because they work here and they don't live here. And there it doesn't matter what passport you have, by the way. Stefan is actually Swiss, and he still has it. That surprised me as well the first time.",
+  "id": "T-48"
+ },
+ {
+  "speaker": "Leo",
+  "text": "So someone living abroad and working here always does it?",
+  "id": "T-49"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Yes. And with them the calculator gets much more complicated, there are more questions. Germany has its own forms, I can never remember what they're called.",
+  "id": "T-50"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Okay, that's fine, the calculator will tell us. I think I have what I need. Is there anything you were hoping to cover that we didn't?",
+  "id": "T-51"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Only the timing. When can we have this?",
+  "id": "T-52"
+ },
+ {
+  "speaker": "Leo",
+  "text": "I'll come back to you on that this week, once we've gone through your screenshots.",
+  "id": "T-53"
+ },
+ {
+  "speaker": "Anna",
+  "text": "Good. I'll send them after lunch. Thanks, Leo.",
+  "id": "T-54"
+ },
+ {
+  "speaker": "Leo",
+  "text": "Thanks, Anna. Talk soon.",
+  "id": "T-55"
+ }
+]

@@ -1,0 +1,13 @@
+{
+  "source": "sources/raw/S2-pension-portal",
+  "files": {
+    "01.png": "c3bba7f17f7d7c350db362045cb6063fa4f5ea8dbebbc2393c6e2c0562799bb0",
+    "02.png": "0c1fd8e71f1306bd1fd2a7a10fddfaa4f4ae07cc1da28a0c30b8f71abc25d703",
+    "03.png": "5d1682b472970b236aabbcf45735b27241c87e0645fa491dab8f2577ad10f34a",
+    "04.png": "2e29152f6539281e299604b8425c209b8046f83c4cfb2196b80dbaf24f5a40a8",
+    "05.png": "551f8af44c4abef0a1c76c451315f59d2b8a5d21086addb5873707aaa7875863",
+    "06.png": "adf3e12f474f48f15013698795cdf4b67527e6332d6951d534abe1cd6f3dec8d",
+    "07.png": "519dd1bd57f15323701bd0fe629c132096fe077e6b983839d5cc60a30b302881"
+  },
+  "ingested_at": "2026-12-05T14:55:09+00:00"
+}
