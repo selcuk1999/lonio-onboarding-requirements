@@ -10,6 +10,8 @@ build from **without asking a single question**. Every line carries proof.
   the sources, change answers, and watch which questions appear and what the pension fund, the Zurich calculator
   (live tariff from the crawl) and HR would receive. `make prototype` rebuilds it and checks in a browser that it agrees
   with the scenario checks (27/27).
+- **See it as a picture:** [`docs/pipeline-flow.html`](docs/pipeline-flow.html): the pipeline (what does what, based on what),
+  and the route each person takes through the form, computed from the requirements (`make flow`).
 - **Its limits:** [`LIMITATIONS.md`](LIMITATIONS.md)
 - **How to run it:** [`CLAUDE.md`](CLAUDE.md), `/run-pipeline`, `/source-changed`, `Makefile`
 
