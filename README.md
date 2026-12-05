@@ -8,6 +8,19 @@ build from **without asking a single question**. Every line carries proof.
 - **Its limits:** [`LIMITATIONS.md`](LIMITATIONS.md)
 - **How to run it:** [`CLAUDE.md`](CLAUDE.md), `/run-pipeline`, `/source-changed`, `Makefile`
 
+## Results at a glance
+
+| | |
+|---|---|
+| Sources | S1 live Zürich calculator (crawled: 1,912 states, 1,010 end states, 22 questions) · S2 7 portal screenshots · S3 55-turn meeting |
+| Claims | 197 (S1 128 · S2 27 · S3 42), every quote verified verbatim, 100% source coverage |
+| Requirements | 7 steps · 35 questions (9 per child) · 8 derived values · 1 notice · 3 consumer mappings |
+| Decisions / open / out of scope | 22 decided by a human · 13 open questions, each with an interim behaviour · 6 exclusions |
+| Executable checks | lint 0 errors · 27/27 persona scenarios · 3,000 random employees, 0 blocked registrations · mutation test 10/10 |
+| Independent review (round 2) | evidence: 0 unsupported, 0 lost · cold-build: 0 blocking questions · privacy: 0 over-asked |
+
+History of the review rounds, and how the pipeline's own checks got stronger: [`reports/README.md`](reports/README.md).
+
 ---
 
 ## The idea in one picture
@@ -126,7 +139,7 @@ Findings go back to the writer. Anything that changes what we ask, of whom, or w
 ## Repository map
 ```
 CLAUDE.md                     orchestration rules for Claude Code
-.claude/agents/               the 8 agents (one file each: role, input, output, rules)
+.claude/agents/               the 7 agents (one file each: role, input, output, rules)
 .claude/commands/             /run-pipeline, /source-changed
 pipeline/ingest/              stage 0 scripts (crawler, converters)
 pipeline/checks/              deterministic gates (claims, model, lint, scenarios/replay/fuzz)
