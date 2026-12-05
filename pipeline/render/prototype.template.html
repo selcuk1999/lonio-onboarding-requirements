@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Onboarding Prototype</title>
+<style>
+/* VOICE work: a product prototype a reviewer clicks through and checks
+   IDEA a Swiss HR intake form with three routing slips: what the fund, the canton's calculator and HR receive
+   PICTURE the form itself, and beside it the live slips with the tariff result drawn large
+   COLOUR stone ground, white panels, black ink, brick red for required / failures, green-free
+   TYPE system sans throughout (one file, works offline)
+   LAYOUT laptop: persona bar on top, form 55% left, sticky slips right; phone: bar, slim live strip, form, slips */
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211e1b);--ink:light-dark(#141210,#eeebe6);--mute:light-dark(#5f5a53,#a69f96);--rule:light-dark(#d4cfc7,#3a3530);--brick:light-dark(#c8371e,#ff6a4d);--soft:light-dark(#f4f1ec,#2a2622);--ok:light-dark(#1f5f4a,#7fd3b2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.band{padding:22px max(4vw,16px)}
+header.band{background:var(--ink);color:var(--bg);padding-bottom:18px}
+h1{font-size:clamp(28px,4vw,40px);line-height:1.05;letter-spacing:-.02em;margin:0 0 6px;text-wrap:balance}
+header p{margin:0;max-width:80ch;color:color-mix(in srgb,var(--bg) 78%,transparent);font-size:15px}
+header code{color:var(--bg);background:color-mix(in srgb,var(--bg) 16%,transparent)}
+#psel{font:inherit;font-size:15px;min-height:40px;padding:6px 10px;border-radius:6px;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);background:var(--ink);color:var(--bg);width:min(100%,640px)}
+.personas label{font-size:14px;color:color-mix(in srgb,var(--bg) 78%,transparent)}
+.personas{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px;align-items:center}
+.chip{font:inherit;font-size:14px;border:1px solid color-mix(in srgb,var(--bg) 40%,transparent);background:transparent;color:var(--bg);border-radius:999px;padding:7px 13px;cursor:pointer;min-height:36px}
+.chip:hover,.chip[aria-pressed=true]{background:var(--bg);color:var(--ink)}
+.chip.act{border-color:var(--brick);background:var(--brick);color:#fff}
+.chip:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--brick);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;padding:22px max(4vw,16px) 48px;max-width:1400px;margin:0 auto}
+.check{grid-column:1/-1;background:var(--panel);border:1px solid var(--rule);border-left:6px solid var(--ok);padding:12px 16px;border-radius:6px}
+.check.fail{border-left-color:var(--brick)}
+.check h3{margin:0 0 4px;font-size:17px}.check ul{margin:4px 0 0;padding-left:20px}
+.check small{color:var(--mute)}
+.step{background:var(--panel);border:1px solid var(--rule);border-radius:8px;margin-bottom:16px;overflow:hidden}
+.step>h2{margin:0;padding:14px 18px;font-size:20px;letter-spacing:-.01em;display:flex;gap:10px;align-items:baseline;border-bottom:1px solid var(--rule)}
+.step>h2 span{font-size:13px;color:var(--mute);font-weight:500}
+.step.skip{background:transparent;border-style:dashed}
+.step.skip>h2{border:0;color:var(--mute)}
+.purpose{font-size:13px;color:var(--mute);padding:8px 18px 0}
+.q{padding:14px 18px;border-bottom:1px solid var(--rule)}
+.q:last-child{border-bottom:0}
+.q label.l{display:block;font-weight:600;margin-bottom:6px}
+.req{color:var(--brick)}
+.help{font-size:14px;color:var(--mute);margin:-2px 0 8px;max-width:70ch}
+.q.hid{opacity:.55;background:var(--soft)}
+.q.hid .l{font-weight:500}
+.q.miss{box-shadow:inset 4px 0 var(--brick)}
+input[type=text],input[type=date],select{font:inherit;font-size:16px;padding:9px 11px;border:1px solid var(--rule);border-radius:6px;background:var(--panel);color:var(--ink);min-height:44px;width:min(100%,360px)}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{display:flex;gap:8px;align-items:center;border:1px solid var(--rule);border-radius:6px;padding:9px 12px;cursor:pointer;min-height:44px;background:var(--panel)}
+.opts label:has(input:checked){border-color:var(--ink);box-shadow:inset 0 0 0 1px var(--ink)}
+.opts input{accent-color:var(--brick);width:18px;height:18px;margin:0}
+details.why{margin-top:8px;font-size:13px;color:var(--mute)}
+details.why summary{cursor:pointer;width:max-content}
+details.why dl{display:grid;grid-template-columns:max-content minmax(0,1fr);gap:4px 12px;margin:8px 0 0}
+details.why dt{font-weight:600;color:var(--ink)}details.why dd{margin:0}
+code{font-size:.92em;background:var(--soft);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.notice{margin:14px 18px;padding:12px 14px;border-radius:6px;background:var(--soft);border-left:4px solid var(--ink)}
+.kid{margin:10px 0;border:1px solid var(--rule);border-radius:6px;padding:4px 0 0}
+.kid h4{margin:6px 14px;font-size:15px;display:flex;justify-content:space-between;align-items:center}
+.kid .q{padding:10px 14px}
+.btn{font:inherit;font-size:15px;border:1px solid var(--ink);background:var(--panel);color:var(--ink);border-radius:6px;padding:8px 14px;min-height:40px;cursor:pointer}
+.btn.small{font-size:13px;min-height:32px;padding:4px 10px}
+.btn.pri{background:var(--ink);color:var(--bg)}
+aside{position:sticky;top:12px;align-self:start;display:grid;gap:14px;max-height:calc(100vh - 24px);overflow:auto;padding-bottom:4px}
+.result{background:var(--ink);color:var(--bg);border-radius:8px;padding:16px 18px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px 18px}
+.result .k{font-size:13px;color:color-mix(in srgb,var(--bg) 70%,transparent)}
+.result .big{font-size:clamp(26px,3.2vw,40px);font-weight:700;line-height:1.05;letter-spacing:-.02em}
+.result .note{grid-column:1/-1;font-size:13px;color:color-mix(in srgb,var(--bg) 75%,transparent)}
+.slip{background:var(--panel);border:1px solid var(--rule);border-radius:8px}
+.slip h3{margin:0;padding:11px 16px;font-size:16px;border-bottom:1px solid var(--rule);display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.slip h3 small{font-weight:500;color:var(--mute);font-size:12px}
+.slip table{width:100%;border-collapse:collapse;font-size:14px}
+.slip td{padding:6px 16px;border-bottom:1px solid var(--rule);vertical-align:top}
+.slip td:first-child{color:var(--mute);width:48%}
+.slip tr:last-child td{border-bottom:0}
+.slip .na{padding:10px 16px;color:var(--mute);font-size:14px}
+.slip .prob{color:var(--brick);font-size:13px;padding:6px 16px}
+.task td{color:var(--brick)!important;font-weight:600}
+.empty{color:var(--brick)}
+#bar{display:none}
+#all table{width:100%;border-collapse:collapse;font-size:14px}#all td,#all th{padding:6px 8px;border-bottom:1px solid var(--rule);text-align:left;vertical-align:top}
+.pass{color:var(--ok);font-weight:700}.fail{color:var(--brick);font-weight:700}
+.scroll{overflow-x:auto}
+footer{padding:0 max(4vw,16px) 40px;color:var(--mute);font-size:13px;max-width:1400px;margin:0 auto}
+@media(max-width:900px){main{grid-template-columns:minmax(0,1fr)}aside{position:static;max-height:none}#bar{display:flex;position:sticky;top:0;z-index:5;gap:14px;flex-wrap:wrap;background:var(--ink);color:var(--bg);padding:8px 16px;font-size:14px}#bar b{color:#fff}}
+@media(max-width:600px){.result{grid-template-columns:minmax(0,1fr)}.slip td:first-child{width:42%}}
+@media(prefers-reduced-motion:no-preference){.q{transition:background .25s}}
+</style>
+</head>
+<body>
+<header class="band">
+  <h1>Employee onboarding · clickable prototype</h1>
+  <p>Generated from <code>requirements/onboarding/</code>: every show/hide rule, computed value and hand-over mapping below is compiled from the requirement files, not written by hand. Fill the form, or load a person from the sources. The right side shows what the pension fund, the Zurich source-tax calculator and HR would receive.</p>
+  <div class="personas" id="personas"></div>
+</header>
+<div id="bar"></div>
+<main>
+  <div id="check" class="check" hidden></div>
+  <form id="form" autocomplete="off" onsubmit="return false"></form>
+  <aside id="side"></aside>
+  <section id="all" class="check" hidden></section>
+</main>
+<footer>Sample data: the personas come from <code>scenarios.yaml</code>; facts the sources do not give (names, dates, addresses) are invented there and listed as "assumed". The calculator result comes from the crawled Zurich calculator (one child explored; further children are checked for completeness only). Labels in English only.</footer>
+<script>
+/*__DATA__*/
+const D = DATA;
+// ---------- runtime for the requirements expression language ----------
+const isN = x => x === null || x === undefined;
+const T = x => !(isN(x) || x === false || x === 0 || x === "" || (Array.isArray(x) && x.length === 0));
+const AND = (...f) => { let v = true; for (const g of f) { v = g(); if (!T(v)) return v; } return v; };
+const OR = (...f) => { let v = false; for (const g of f) { v = g(); if (T(v)) return v; } return v; };
+const nz = x => isN(x) ? null : x;
+const EQ = (a, b) => (Array.isArray(a) || Array.isArray(b)) ? JSON.stringify(a) === JSON.stringify(b) : nz(a) === nz(b);
+const NE = (a, b) => !EQ(a, b);
+const TE = () => { throw new TypeError("type"); };
+const LT = (a, b) => (isN(a) || isN(b) ? TE() : a < b), LE = (a, b) => (isN(a) || isN(b) ? TE() : a <= b);
+const GT = (a, b) => (isN(a) || isN(b) ? TE() : a > b), GE = (a, b) => (isN(a) || isN(b) ? TE() : a >= b);
+const IN = (a, b) => { if (isN(b)) TE(); if (Array.isArray(b)) return b.some(x => EQ(x, a)); if (typeof b === "string") return b.includes(a); return Object.prototype.hasOwnProperty.call(b, a); };
+const NIN = (a, b) => !IN(a, b);
+const GET = (o, k) => { if (isN(o) || !Object.prototype.hasOwnProperty.call(o, k)) TE(); return o[k]; };
+const ADD = (a, b) => (isN(a) || isN(b) ? TE() : a + b), SUB = (a, b) => (isN(a) || isN(b) ? TE() : a - b);
+const pd = s => { if (isN(s)) TE(); const [y, m, d] = String(s).split("-").map(Number); if (!y || !m || !d) TE(); return { y, m, d }; };
+const p2 = n => String(n).padStart(2, "0");
+const F = {
+  day: x => pd(x).d, month: x => pd(x).m, year: x => pd(x).y,
+  first_day_of_next_month: x => { const p = pd(x); let y = p.y, m = p.m + 1; if (m > 12) { m = 1; y++; } return `${y}-${p2(m)}-01`; },
+  format_date: x => { if (isN(x)) return null; const p = pd(x); return `${p2(p.d)}.${p2(p.m)}.${p.y}`; },
+  len: x => isN(x) ? 0 : x.length,
+};
+const ev = (src, env, asked) => { const v = EXPR[src]((n) => { const x = env[n]; return x === undefined ? null : x; }, (n) => asked.has(n)); return v === undefined ? null : v; };
+
+// ---------- form simulation (same algorithm as pipeline/checks/spec.py) ----------
+function fillScope(ids, answers, outer) {
+  const env = Object.create(outer || null);
+  for (const i of ids) env[i] = null;
+  const asked = new Set(), entries = {};
+  for (let it = 0; it < ids.length + 3; it++) {
+    const before = JSON.stringify(ids.map(i => env[i]));
+    for (const i of ids) {
+      const f = D.items[i];
+      if (f.kind === "question" || f.kind === "notice") {
+        let show = false; try { show = T(ev(f.ask_when, env, asked)); } catch (e) { show = false; }
+        if (show) {
+          asked.add(i);
+          if (f.kind === "question") {
+            if (f.type === "list") { const raw = answers[i] || []; const sub = raw.map(e => fillScope(D.lists[i], e, env)); entries[i] = sub; env[i] = sub.map(s => s.values); }
+            else env[i] = answers[i] === undefined ? null : answers[i];
+          }
+        } else { asked.delete(i); env[i] = null; }
+      } else if (f.kind === "derived") {
+        try { env[i] = ev(f.compute, env, asked); } catch (e) { env[i] = null; }
+      }
+    }
+    if (JSON.stringify(ids.map(i => env[i])) === before) break;
+  }
+  const required = new Set();
+  for (const i of asked) { const f = D.items[i]; if (f.kind !== "question") continue; try { if (T(ev(f.required_when, env, asked))) required.add(i); } catch (e) { } }
+  const missing = [...required].filter(i => (isN(env[i]) || env[i] === "") && D.items[i].type !== "list").sort();
+  for (const [lid, subs] of Object.entries(entries)) subs.forEach((s, k) => s.missing.forEach(m => missing.push(`${lid}[${k + 1}].${m}`)));
+  const values = {}; for (const i of ids) values[i] = env[i];
+  const extra = Object.keys(answers).filter(i => ids.includes(i) && !asked.has(i) && !isN(answers[i]) && answers[i] !== "" && !(Array.isArray(answers[i]) && !answers[i].length)).sort();
+  return { values, env, asked, required, missing, extra, entries };
+}
+const fill = ans => fillScope(D.top, ans, null);
+
+function payload(o, res) {
+  const env = res.env, asked = res.asked;
+  let applies; try { applies = T(ev(o.applies_when, env, asked)); } catch (e) { return { applies: false, rows: [], problems: ["applies_when error"] }; }
+  if (!applies) return { applies: false, rows: [], problems: [] };
+  const rows = [], problems = [];
+  for (const m of o.mappings) {
+    if (m.for_each) {
+      const lst = env[m.for_each] || [], subs = res.entries[m.for_each] || [];
+      lst.forEach((entry, k) => {
+        const e2 = Object.assign(Object.create(env), entry), a2 = new Set([...asked, ...(subs[k] ? subs[k].asked : [])]);
+        const t = m.target.includes("child-N__") ? m.target.replace("child-N__", `child-${k + 1}__`) : `${m.target}[${k + 1}]`;
+        try { if (m.when && !T(ev(m.when, e2, a2))) return; const v = ev(m.value, e2, a2); rows.push({ t, v, m, k: k + 1 }); if ((isN(v) || v === "") && m.required) problems.push(`${t}: no value (data we did not collect)`); }
+        catch (ex) { problems.push(`${t}: cannot compute`); }
+      });
+      continue;
+    }
+    try { if (m.when && !T(ev(m.when, env, asked))) continue; const v = ev(m.value, env, asked); rows.push({ t: m.target, v, m }); if ((isN(v) || v === "") && m.required) problems.push(`${m.target}: no value (data we did not collect)`); }
+    catch (ex) { problems.push(`${m.target}: cannot compute`); }
+  }
+  return { applies, rows, problems };
+}
+
+function replay(ca) {
+  const tr = D.tree; let node = 0, start = null;
+  while (!tr[node].r) {
+    const n = tr[node]; if (n.q.startsWith("child-1__") && start === null) start = node;
+    const a = ca["S1:" + n.q];
+    if (isN(a)) return { result: null, problems: [`calculator asks ${n.q} but we have no answer`] };
+    if (!(a in n.o)) return { result: null, problems: [`answer "${a}" is not an option of ${n.q}`] };
+    node = n.o[a];
+  }
+  const problems = [];
+  for (let k = 2; start !== null && Object.keys(ca).some(x => x.startsWith(`S1:child-${k}__`)); k++) {
+    let nd = start;
+    while (!tr[nd].r && tr[nd].q.startsWith("child-1__")) {
+      const q = tr[nd].q, a = ca["S1:" + q.replace("child-1__", `child-${k}__`)];
+      if (isN(a)) { problems.push(`child ${k}: calculator asks ${q} but we have no answer`); break; }
+      if (!(a in tr[nd].o)) { problems.push(`child ${k}: "${a}" is not an option of ${q}`); break; }
+      nd = tr[nd].o[a];
+    }
+  }
+  return { result: tr[node].r, note: tr[node].n, problems };
+}
+const calc = res => { const p = payload(D.outputs.zh_source_tax, res); const ca = {}; p.rows.forEach(r => ca[r.t] = r.v); return { p, rep: p.applies ? replay(ca) : null }; };
+
+// ---------- scenario check (same as pipeline/checks/run_checks.py) ----------
+const same = (a, b) => JSON.stringify(nz(a)) === JSON.stringify(nz(b));
+function checkScenario(p) {
+  const res = fill(p.answers || {}), exp = p.expect || {}, errs = [];
+  if (res.missing.length && !p.allow_missing) errs.push(`required answers missing: ${res.missing.join(", ")}`);
+  if (res.extra.length) errs.push(`answers given to questions that are not asked: ${res.extra.join(", ")}`);
+  (exp.asked || []).forEach(q => { if (!res.asked.has(q)) errs.push(`expected ${q} to be asked`); });
+  (exp.not_asked || []).forEach(q => { if (res.asked.has(q)) errs.push(`expected ${q} NOT to be asked`); });
+  for (const [k, v] of Object.entries(exp)) { if (["asked", "not_asked", "outputs", "calculator_result"].includes(k)) continue; const got = k in res.values ? res.values[k] : "<unknown id>"; if (!same(got, v)) errs.push(`${k}: expected ${JSON.stringify(v)}, got ${JSON.stringify(got)}`); }
+  for (const [oid, ex] of Object.entries(exp.outputs || {})) {
+    const pl = payload(D.outputs[oid], res);
+    if (ex === "not_applicable") { if (pl.applies) errs.push(`output ${oid} applies but expected not_applicable`); continue; }
+    if (!pl.applies) { errs.push(`output ${oid} does not apply`); continue; }
+    pl.problems.forEach(x => errs.push(`${oid}: ${x}`));
+    const got = {}; pl.rows.forEach(r => got[r.t] = r.v);
+    for (const [t, v] of Object.entries(ex)) if (!same(got[t], v)) errs.push(`${oid} ${t}: expected ${JSON.stringify(v)}, got ${JSON.stringify(got[t] ?? null)}`);
+  }
+  const c = calc(res);
+  if (!("calculator_result" in exp)) { if (c.p.applies) errs.push(...c.p.problems, ...c.rep.problems); }
+  else if (exp.calculator_result === "not_applicable") { if (c.p.applies) errs.push("calculator applies but expected not_applicable"); }
+  else { if (!c.p.applies) errs.push("calculator does not apply"); else { errs.push(...c.p.problems, ...c.rep.problems); if (c.rep.result !== exp.calculator_result) errs.push(`calculator result: expected "${exp.calculator_result}", got "${c.rep.result}"`); } }
+  return errs;
+}
+
+// ---------- UI ----------
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, "<code>$1</code>").replace(/\*\*([^*]+)\*\*/g, "<b>$1</b>").replace(/\n- /g, "<br>• ").replace(/\n\n/g, "<br><br>");
+let ANS = {}, PERSONA = null, SHOWHID = false;
+const clone = x => JSON.parse(JSON.stringify(x));
+const cname = c => (D.countries.find(x => x[0] === c) || [c, c])[1];
+const pretty = t => { const s = t.replace(/^S\d:P-\d\d\./, "").replace(/^HR:/, ""); const map = { spouse_s_date_of_birth: "Spouse's date of birth" }; return map[s] || (s.charAt(0).toUpperCase() + s.slice(1)).replace(/_/g, " "); };
+const show = v => isN(v) || v === "" ? '<span class="empty">(empty)</span>' : (v === true ? "Yes" : v === false ? "No" : esc(typeof v === "object" ? JSON.stringify(v) : v));
+
+function input(f, val, scope) {
+  const nm = `${scope}:${f.id}`, id = `f-${scope}-${f.id}`.replace(/[^a-zA-Z0-9_-]/g, "_");
+  if (f.type === "boolean") return `<div class="opts" role="radiogroup">${[["true", "Yes"], ["false", "No"]].map(([v, l]) => `<label><input type="radio" name="${nm}" value="${v}" data-t="bool" ${String(val) === v ? "checked" : ""}>${l}</label>`).join("")}</div>`;
+  if (f.type === "enum" && f.options.length <= 7) return `<div class="opts" role="radiogroup">${f.options.map(o => `<label><input type="radio" name="${nm}" value="${esc(o.value)}" ${val === o.value ? "checked" : ""}>${esc(o.label)}</label>`).join("")}</div>`;
+  if (f.type === "enum" || f.type === "country") {
+    const opts = f.type === "enum" ? f.options.map(o => [o.value, o.label]) : D.countries.concat(val && !D.countries.some(c => c[0] === val) ? [[val, val]] : []);
+    return `<select id="${id}" name="${nm}"><option value="">Please select</option>${opts.map(([v, l]) => `<option value="${esc(v)}" ${val === v ? "selected" : ""}>${esc(l)}</option>`).join("")}</select>`;
+  }
+  if (f.type === "date") return `<input type="date" id="${id}" name="${nm}" value="${esc(val || "")}">`;
+  return `<input type="text" id="${id}" name="${nm}" value="${esc(val || "")}">`;
+}
+function why(f) {
+  const d = f.doc || {};
+  return `<details class="why"><summary>Why is this asked, and when?</summary><dl>
+    ${f.ask_when !== undefined ? `<dt>Asked when</dt><dd><code>${esc(f.ask_when)}</code>${d["When we ask"] ? "<br>" + md(d["When we ask"]) : ""}</dd>` : ""}
+    ${f.required_when !== undefined ? `<dt>Required when</dt><dd><code>${esc(f.required_when)}</code></dd>` : ""}
+    ${d["Who needs it"] ? `<dt>Who needs it</dt><dd>${md(d["Who needs it"])}</dd>` : ""}
+    <dt>Evidence</dt><dd>${esc([...(f.sources || []), ...(f.decisions || []), ...(f.open_questions || [])].join(", "))}</dd>
+    <dt>File</dt><dd><code>${esc(f.path)}</code></dd></dl></details>`;
+}
+function qBlock(f, res, val, scope) {
+  const asked = res.asked.has(f.id);
+  if (f.kind === "notice") return asked ? `<div class="notice">${esc(f.label)}${why(f)}</div>` : (SHOWHID ? `<div class="q hid"><span class="l">Notice (not shown): ${esc(f.label)}</span>${why(f)}</div>` : "");
+  if (!asked) return SHOWHID ? `<div class="q hid"><span class="l">${esc(f.label)}</span><div class="help">Hidden for this person: asked when <code>${esc(f.ask_when)}</code></div></div>` : "";
+  const req = res.required.has(f.id), miss = req && (isN(val) || val === "");
+  return `<div class="q ${miss ? "miss" : ""}"><label class="l" for="f-${scope}-${f.id}">${esc(f.label)}${req ? ' <span class="req">*</span>' : ""}</label>${f.help ? `<div class="help">${esc(f.help)}</div>` : ""}${input(f, val, scope)}${why(f)}</div>`;
+}
+function listBlock(f, res) {
+  if (!res.asked.has(f.id)) return SHOWHID ? `<div class="q hid"><span class="l">${esc(f.label)}</span><div class="help">Hidden: asked when <code>${esc(f.ask_when)}</code></div></div>` : "";
+  const lst = ANS[f.id], subs = res.entries[f.id] || [];
+  const kids = (lst || []).map((e, k) => `<div class="kid"><h4>Child ${k + 1}<button type="button" class="btn small" data-rm="${k}">Remove</button></h4>${D.lists[f.id].map(sid => qBlock(D.items[sid], subs[k], e[sid], `${f.id}.${k}`)).join("")}</div>`).join("");
+  const none = Array.isArray(lst) && !lst.length;
+  return `<div class="q ${isN(lst) ? "miss" : ""}"><span class="l">${esc(f.label)} <span class="req">*</span></span><div class="help">${esc(f.help || "")}</div>${kids}
+    <div class="opts"><button type="button" class="btn" data-add="${f.id}">Add a child</button>${!lst || !lst.length ? `<label><input type="checkbox" data-none="${f.id}" ${none ? "checked" : ""}>I have no such children</label>` : ""}</div>${why(f)}</div>`;
+}
+function renderForm(res) {
+  const env = res.env;
+  return D.steps.map(s => {
+    let on = false; try { on = T(ev(s.show_when, env, res.asked)); } catch (e) { }
+    const its = D.order.filter(i => D.items[i].step === s.id && !D.items[i].parent_list && D.items[i].kind !== "derived");
+    if (!on) return `<section class="step skip"><h2>${esc(s.title)} <span>skipped for this person · shown when <code>${esc(s.show_when)}</code></span></h2>${SHOWHID ? its.map(i => qBlock(D.items[i], res, ANS[i], "top")).join("") : ""}</section>`;
+    const body = its.map(i => D.items[i].type === "list" ? listBlock(D.items[i], res) : qBlock(D.items[i], res, ANS[i], "top")).join("");
+    return `<section class="step"><h2>${esc(s.title)}</h2><div class="purpose">${md(s.purpose)}</div>${body}</section>`;
+  }).join("") + `<p><label class="opts"><label><input type="checkbox" id="showhid" ${SHOWHID ? "checked" : ""}>Show hidden questions and why they are hidden</label></label></p>`;
+}
+function slip(title, sub, pl, rowsHtml) {
+  return `<section class="slip"><h3>${title}<small>${sub}</small></h3>${pl.applies ? `<table>${rowsHtml}</table>` : `<div class="na">Not applicable for this person.</div>`}${pl.problems.map(p => `<div class="prob">⚠ ${esc(p)}</div>`).join("")}</section>`;
+}
+function renderSide(res) {
+  const v = res.values, c = calc(res), pf = payload(D.outputs.pension_fund, res), hr = payload(D.outputs.hr_employer, res);
+  const liable = v.source_tax_liable;
+  const big = c.p.applies ? (c.rep.result ? esc(c.rep.result) : "Incomplete") : (liable === false ? "No source tax" : "Not yet known");
+  const res0 = `<section class="result"><div><div class="k">Zurich calculator result${c.p.applies && res.missing.length ? " (provisional: answers missing)" : ""}</div><div class="big">${big}</div></div><div><div class="k">Pension insurance starts</div><div class="big">${esc(F.format_date(v.insurance_start_date) || "—")}</div></div>
+    <div class="note">${res.missing.length ? `${res.missing.length} required answer(s) missing: ${esc(res.missing.join(", "))}` : "All required answers given. The form can be confirmed."}${c.rep && c.rep.note ? " · " + esc(c.rep.note) : ""}${c.rep && c.rep.problems.length ? " · " + esc(c.rep.problems.join("; ")) : ""}</div></section>`;
+  const pfRows = pf.rows.map(r => `<tr><td>${esc(pretty(r.t))}</td><td>${show(r.v)}</td></tr>`).join("");
+  const zhRows = c.p.rows.map(r => `<tr><td>${r.k ? `Child ${r.k}: ` : ""}${esc(r.m.question_de || r.t)}</td><td>${show(r.v)}</td></tr>`).join("");
+  const hrRows = hr.rows.map(r => `<tr class="${/task/.test(r.t) ? "task" : ""}"><td>${esc(pretty(r.t))}</td><td>${r.t === "HR:address_country" ? esc(cname(r.v)) : show(r.v)}</td></tr>`).join("");
+  const der = Object.entries(v).filter(([k]) => D.items[k].kind === "derived").map(([k, x]) => `<tr><td><code>${esc(k)}</code></td><td>${show(x)}</td></tr>`).join("");
+  document.getElementById("bar").innerHTML = `<span>Result: <b>${big}</b></span><span>Insurance: <b>${esc(F.format_date(v.insurance_start_date) || "—")}</b></span><span>Missing: <b>${res.missing.length}</b></span>`;
+  return res0 + slip("Pension fund registration", "Pensionskasse Muster portal", pf, pfRows) + slip("Zurich source-tax calculator", "answers HR clicks, in German", c.p, zhRows)
+    + slip("HR record and tasks", "Muster AG", hr, hrRows) + `<section class="slip"><h3>Computed values<small>never asked</small></h3><table>${der}</table></section>`;
+}
+function renderCheck() {
+  const box = document.getElementById("check");
+  if (!PERSONA) { box.hidden = true; return; }
+  const p = D.scenarios.find(s => s.id === PERSONA), errs = checkScenario({ ...p, answers: ANS }), changed = JSON.stringify(ANS) !== JSON.stringify(p.answers);
+  box.hidden = false; box.className = "check" + (errs.length ? " fail" : "");
+  box.innerHTML = `<h3>${esc(p.description)}</h3><small>Sources: ${esc((p.sources || []).join(", "))}${p.assumed ? " · assumed (not in the sources): " + esc(p.assumed.join(", ")) : ""}</small>
+    <div>${errs.length ? `<span class="fail">Differs from the expected outcome${changed ? " (you changed answers)" : ""}:</span><ul>${errs.map(e => `<li>${esc(e)}</li>`).join("")}</ul>` : `<span class="pass">Matches the expected outcome in scenarios.yaml.</span>${changed ? " (answers edited, still consistent)" : ""}`}</div>`;
+}
+function render() {
+  const res = fill(ANS);
+  document.getElementById("form").innerHTML = renderForm(res);
+  document.getElementById("side").innerHTML = renderSide(res);
+  renderCheck();
+}
+function setVal(name, raw, t) {
+  const [scope, id] = name.split(":"); const f = D.items[id];
+  let v = raw === "" ? null : raw; if (t === "bool" || f.type === "boolean") v = raw === "true" ? true : raw === "false" ? false : null;
+  if (scope === "top") ANS[id] = v; else { const [lid, k] = scope.split("."); ANS[lid][+k][id] = v; }
+}
+const form = document.getElementById("form");
+form.addEventListener("change", e => {
+  const el = e.target;
+  if (el.id === "showhid") { SHOWHID = el.checked; return render(); }
+  if (el.dataset.none) { ANS[el.dataset.none] = el.checked ? [] : undefined; if (!el.checked) delete ANS[el.dataset.none]; return render(); }
+  if (el.name) { setVal(el.name, el.value, el.dataset.t); render(); }
+});
+form.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.add) { (ANS[b.dataset.add] = ANS[b.dataset.add] || []).push({}); render(); }
+  if (b.dataset.rm !== undefined) { ANS.children.splice(+b.dataset.rm, 1); render(); }
+});
+const pbar = document.getElementById("personas");
+const opt = s => `<option value="${esc(s.id)}">${esc(s.description)}</option>`;
+pbar.innerHTML = `<label for="psel">Load a person:</label><select id="psel"><option value="">(empty form)</option><optgroup label="People from the sources">${D.scenarios.filter(s => !s.id.startsWith("edge_")).map(opt).join("")}</optgroup><optgroup label="Edge cases">${D.scenarios.filter(s => s.id.startsWith("edge_")).map(opt).join("")}</optgroup></select><button class="chip act" data-all="1">Run all ${D.scenarios.length} scenarios</button>`;
+const psel = document.getElementById("psel");
+const load = id => { PERSONA = id || null; ANS = id ? clone(D.scenarios.find(s => s.id === id).answers || {}) : {}; psel.value = id || ""; render(); };
+psel.addEventListener("change", () => load(psel.value));
+pbar.addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.all) {
+    const rows = D.scenarios.map(s => { const er = checkScenario(s); return `<tr><td class="${er.length ? "fail" : "pass"}">${er.length ? "FAIL" : "PASS"}</td><td>${esc(s.id)}</td><td>${esc(s.description)}${er.length ? "<br>" + er.map(esc).join("<br>") : ""}</td></tr>`; });
+    const n = D.scenarios.filter(s => !checkScenario(s).length).length, box = document.getElementById("all");
+    box.hidden = false; box.className = "check" + (n === D.scenarios.length ? "" : " fail");
+    box.innerHTML = `<h3>${n} / ${D.scenarios.length} scenarios match their expected outcome, computed in this page from the requirements</h3><div class="scroll"><table><thead><tr><th>Result</th><th>Scenario</th><th>Description</th></tr></thead><tbody>${rows.join("")}</tbody></table></div>`;
+    box.scrollIntoView({ behavior: "smooth" });
+  }
+});
+const first = D.scenarios.find(s => s.id === "julia_start_mid_month") || D.scenarios[0];
+load(first.id);
+</script>
+</body>
+</html>

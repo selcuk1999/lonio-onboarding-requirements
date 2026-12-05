@@ -5,6 +5,11 @@ portal screenshots, a meeting transcript) into requirements that an engineering 
 build from **without asking a single question**. Every line carries proof.
 
 - **The result:** [`requirements/onboarding/`](requirements/onboarding/README.md). Start there.
+- **Try it:** open [`prototype/index.html`](prototype/index.html) in a browser. It is a clickable form **generated from the
+  requirements** (every condition, computed value and mapping is compiled from the requirement files). Load a person from
+  the sources, change answers, and watch which questions appear and what the pension fund, the Zurich calculator
+  (live tariff from the crawl) and HR would receive. `make prototype` rebuilds it and checks in a browser that it agrees
+  with the scenario checks (27/27).
 - **Its limits:** [`LIMITATIONS.md`](LIMITATIONS.md)
 - **How to run it:** [`CLAUDE.md`](CLAUDE.md), `/run-pipeline`, `/source-changed`, `Makefile`
 
@@ -151,6 +156,8 @@ work/02-model/                stage 2 output
 work/03-decisions/            stage 3: the human's decisions
 requirements/onboarding/      stage 4 output: THE DELIVERABLE
 reports/                      stage 5 reviewer reports
+pipeline/render/              index tables + the clickable prototype generator
+prototype/index.html          generated clickable prototype (one file, offline)
 ```
 
 ## Running it

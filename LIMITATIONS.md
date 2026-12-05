@@ -84,8 +84,11 @@ which makes diffs noisy.
 - **Labels are English only.** A Swiss product needs DE/FR/IT; label keys would be the next format extension.
 - **We hand over calculator answers, not the tariff code** (D-16). Computing it from the crawled tree is possible
   (the replay already reaches the end state), but it is a product decision with legal weight, so not done silently.
-- **The "AI builds and tests" step is simulated** (cold-builder). The real proof is an agent building the form and the
-  scenarios running against the built UI (Playwright). That closes the loop from requirement to tested product.
+- **The "AI builds and tests" step is only partly real.** `prototype/index.html` is generated mechanically from the
+  requirements and the 27 scenarios pass inside it in a browser (`make prototype`), but it is a compiler output, not an
+  independent build: it proves the requirements are executable, not that an engineer reading the prose would build the
+  same thing (the cold-builder review covers that, by simulation). The next step is an agent building the real form from
+  the Markdown alone and the same scenarios running against that UI.
 
 ## 5. Human step
 

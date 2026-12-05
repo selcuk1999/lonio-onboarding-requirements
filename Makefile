@@ -1,7 +1,7 @@
 # Deterministic parts of the pipeline. The AI stages are run by Claude Code (see CLAUDE.md, /run-pipeline).
 PROCESS ?= onboarding
 
-.PHONY: ingest crawl check-claims check-model lint checks mutation verify diff-sources
+.PHONY: ingest crawl check-claims check-model lint checks mutation verify diff-sources prototype
 
 ## Stage 0: re-ingest all sources (crawl takes ~6 min)
 ingest: crawl
@@ -34,6 +34,11 @@ mutation:
 	python3 pipeline/checks/mutation_test.py $(PROCESS)
 
 verify: check-claims check-model lint checks mutation
+
+## Clickable prototype generated from the requirements (open prototype/index.html in a browser)
+prototype:
+	python3 pipeline/render/build_prototype.py $(PROCESS)
+	node pipeline/render/check_prototype.js
 
 ## What changed in the sources since the last committed ingest?
 diff-sources:
