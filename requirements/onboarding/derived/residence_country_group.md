@@ -8,7 +8,7 @@ options:
 - {value: other, label: Anderes Land}
 compute: None if address_country in (None, 'CH') else ('DE' if address_country == 'DE' else ('LI' if address_country == 'LI' else 'other'))
 depends_on: [address_country]
-used_by: [zh_source_tax, daily_return_germany, daily_return_liechtenstein, residence_certificate_provided, hr_employer]
+used_by: [zh_source_tax, daily_return_germany, daily_return_liechtenstein, residence_certificate_provided, hr_employer, daily_return_reasonable, non_return_days_over_45, proof_non_return_days_over_60]
 sources: ['S1:centerOfLife__country', 'S1:leaf:66', 'S1:leaf:71']
 decisions: [D-07]
 open_questions: []

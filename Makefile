@@ -21,6 +21,9 @@ check-model:
 	python3 pipeline/checks/check_model.py
 
 ## Stage 5 deterministic gates
+index:
+	python3 pipeline/render/render_index.py $(PROCESS)
+
 lint:
 	python3 pipeline/checks/lint.py $(PROCESS)
 

@@ -12,7 +12,7 @@ options:
 ask_when: child_group == 'minor' and child_in_same_household == True
 required_when: 'true'
 depends_on: [child_group, child_in_same_household]
-used_by: [zh_source_tax]
+used_by: [zh_source_tax, child_alternating_care, child_common_household_other_parent]
 sources: ['S1:child-N__parentalCareCustody']
 decisions: []
 open_questions: []

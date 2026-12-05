@@ -9,7 +9,7 @@ type: boolean
 ask_when: child_group == 'minor' and child_in_same_household == False and tax_civil_status == 'Verheiratet oder eingetragene Partnerschaft'
 required_when: 'true'
 depends_on: [tax_civil_status, child_group, child_in_same_household]
-used_by: [zh_source_tax]
+used_by: [zh_source_tax, child_alternating_care]
 sources: ['S1:child-N__custody', 'S1:child-N__parentalCare']
 decisions: []
 open_questions: []

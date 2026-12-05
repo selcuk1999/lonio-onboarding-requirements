@@ -31,6 +31,15 @@ If the extractor misreads a sentence *and* quotes it correctly, every gate stays
 **Reviewers share blind spots with the writer.** All agents are the same model family.
 - *Direction:* use a different model for the auditors; rotate review prompts; sample-check by a human.
 
+**Some behaviour is specified in prose only, so no check covers it.** The D-21 "Update <consumer>" tasks
+(compare old and new payloads) and the platform interface (D-20) cannot be expressed in the expression language.
+- *Direction:* model payload diffs as a first-class check (`run_checks.py` could replay each scenario twice, before and
+  after an edit, and assert the update tasks), and fix a JSON schema for the platform interface.
+
+**The calculator mapping cites crawl node ids (`S1:node:<n>`) for wording variants that a human cannot see in the
+Markdown sources.** They resolve in code, but a reviewer must trust the crawl.
+- *Direction:* render the relevant nodes (question text as displayed at that node) into `questions.md`.
+
 ## 2. Source coverage
 
 **Calculator: only one child was crawled.** The crawler does not press "Ein weiteres Kind erfassen", to avoid a
@@ -80,7 +89,7 @@ which makes diffs noisy.
 
 ## 5. Human step
 
-- The decision step is the bottleneck by design. 4 of 19 decisions were taken one by one; 15 were accepted as a reviewed
+- The decision step is the bottleneck by design. 7 of 22 decisions were taken one by one; 15 were accepted as a reviewed
   list (recorded as such in `decisions.md`). Batch acceptance is efficient but weaker.
 - *Direction:* rank decisions by impact (how many people and requirements they affect, from `Affects`), and only ask
   the high-impact ones individually.

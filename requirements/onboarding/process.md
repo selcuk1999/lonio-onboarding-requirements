@@ -129,8 +129,11 @@ On the first confirmation (see `completion`) the three payloads and the HR task 
   gives an HR-records update task with `HR:first_working_day: 01.03.2026 → 15.03.2026` and a pension-fund update
   task with `S2:P-01.insurance_start_date: 01.03.2026 → 01.04.2026`. The second task is exactly the update that
   was missed for Julia.
-- From the first working day on, the form is read-only for the employee; what happens to later changes, and
-  whether HR may change answers itself, is open (OQ-06, interim: outside this product).
+- "Update <consumer>" tasks are only ever **added** to the HR task list. A later confirmation never removes or
+  replaces an earlier task, even one that is not ticked off yet: a lost update task is exactly the Julia error.
+- From the first working day on, a **submitted** form is read-only for the employee. A first submission is always
+  possible, also on or after the first working day. What happens to later changes, and whether HR may change
+  answers itself, is open (OQ-06, interim: outside this product).
 
 ## Builder defaults (not product requirements; may be changed without a decision)
 No source or decision states these. They are reasonable defaults so that the build is complete; change them

@@ -106,7 +106,7 @@ platform's (X-06; `process.md`, "Interface with the Lonio platform"). Applies to
 - **Changes after submission (D-21):** every confirmed change recomputes all payloads. For every consumer whose
   payload differs from the last confirmed version, HR gets one task "Update <consumer>" listing each changed
   target as `<target>: <old> → <new>` (e.g. `S2:P-01.insurance_start_date: 01.03.2026 → 01.04.2026` after a
-  first-working-day change, S3:T-26). The exact rules are in `process.md`, "Changes after submission".
+  first-working-day change from an assumed earlier date, S3:T-26). The exact rules are in `process.md`, "Changes after submission".
 - **Tasks that concern the pension fund registration:** `HR:task_pension_canton`, `HR:task_pension_civil_status`,
   the value `HR:partner_date_of_birth`, and "Update <pension fund registration>" tasks.
 - **Permit reminder:** `notices/bring_permit_reminder` is shown to the employee because HR asked for it

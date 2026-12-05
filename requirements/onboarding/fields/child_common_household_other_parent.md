@@ -9,7 +9,7 @@ type: boolean
 ask_when: child_in_same_household == True and (child_group == 'adult_in_first_education' or child_custody_type == 'shared')
 required_when: 'true'
 depends_on: [child_group, child_in_same_household, child_custody_type]
-used_by: [zh_source_tax]
+used_by: [zh_source_tax, child_alternating_care, child_main_financial_contributor, child_mainly_supported]
 sources: ['S1:child-N__household']
 decisions: []
 open_questions: []

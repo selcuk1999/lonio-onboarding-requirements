@@ -9,7 +9,7 @@ type: boolean
 ask_when: 'true'
 required_when: 'true'
 depends_on: []
-used_by: [zh_source_tax]
+used_by: [zh_source_tax, child_common_household_other_parent, child_custody_type, child_has_custody, child_mainly_supported, child_shared_custody]
 sources: ['S1:child-N__childInSameHousehold']
 decisions: []
 open_questions: []

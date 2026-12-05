@@ -8,7 +8,7 @@ type: boolean
 ask_when: source_tax_liable and residence_country_group == 'DE' and daily_return_germany == False
 required_when: 'true'
 depends_on: [residence_country_group, source_tax_liable, daily_return_germany]
-used_by: [zh_source_tax]
+used_by: [zh_source_tax, proof_non_return_days_over_60]
 sources: ['S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable']
 decisions: []
 open_questions: []

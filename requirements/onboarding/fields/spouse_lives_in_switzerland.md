@@ -8,7 +8,7 @@ type: boolean
 ask_when: lives_in_switzerland and is_swiss == False and has_c_permit == False and civil_status in ('married', 'registered_partnership')
 required_when: 'true'
 depends_on: [lives_in_switzerland, civil_status, is_swiss, has_c_permit]
-used_by: [source_tax_liable, spouse_is_swiss, hr_employer]
+used_by: [source_tax_liable, spouse_is_swiss, hr_employer, spouse_has_c_permit]
 sources: ['S3:T-44', 'S3:T-46']
 decisions: [D-06, D-10]
 open_questions: []

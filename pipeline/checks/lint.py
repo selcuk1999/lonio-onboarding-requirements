@@ -194,6 +194,12 @@ def main(process="onboarding"):
                 if f"S1:{q}" not in targets and f"S1:{q}" not in notm:
                     err(where, f"calculator question S1:{q} is neither mapped nor listed in not_mapped")
 
+    # used_by must list every item that reads this one (reverse of depends_on); found by the cold-builder, round 2
+    for iid, deps in graph.items():
+        for d in deps:
+            if d in S.items and iid not in (S.items[d].get("used_by") or []) and S.items[d].get("kind") != "notice":
+                err(str(S.paths[d].relative_to(ROOT)), f"used_by is missing '{iid}' (it reads this item)")
+
     # minimal: every question must be read by something
     readers = set(read_by_outputs)
     for iid, f in S.items.items():

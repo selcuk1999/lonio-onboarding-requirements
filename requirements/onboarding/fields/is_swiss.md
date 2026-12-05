@@ -8,7 +8,7 @@ type: boolean
 ask_when: lives_in_switzerland
 required_when: 'true'
 depends_on: [lives_in_switzerland]
-used_by: [source_tax_liable, has_c_permit, bring_permit_reminder, hr_employer]
+used_by: [source_tax_liable, has_c_permit, bring_permit_reminder, hr_employer, spouse_lives_in_switzerland]
 sources: ['S3:T-08', 'S3:T-10', 'S3:T-48']
 decisions: [D-04, D-01]
 open_questions: []

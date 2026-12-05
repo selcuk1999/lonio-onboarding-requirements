@@ -4,7 +4,7 @@ kind: derived
 type: boolean
 compute: None if lives_in_switzerland == None else ((not lives_in_switzerland) or (is_swiss == False and has_c_permit == False and not (spouse_lives_in_switzerland == True and (spouse_is_swiss == True or spouse_has_c_permit == True))))
 depends_on: [lives_in_switzerland, is_swiss, has_c_permit, spouse_lives_in_switzerland, spouse_is_swiss, spouse_has_c_permit]
-used_by: [zh_source_tax, hr_employer, church_member, spouse_has_income, children, daily_return_germany, daily_return_liechtenstein]
+used_by: [zh_source_tax, hr_employer, church_member, spouse_has_income, children, daily_return_germany, daily_return_liechtenstein, daily_return_reasonable, non_return_days_over_45, proof_non_return_days_over_60, residence_certificate_provided]
 sources: ['S3:T-08', 'S3:T-10', 'S3:T-38', 'S3:T-44', 'S3:T-48', 'S3:T-49']
 decisions: [D-01, D-03, D-10]
 open_questions: []

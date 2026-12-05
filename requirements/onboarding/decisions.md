@@ -54,7 +54,7 @@ in their `decisions:` key.
 - **Decided by:** Selcuk Taskin, 2026-12-05: accepted the recommendation (batch of 15, reviewed as a list)
 - **Reason:** minimal granularity and audience; C is "too fine", B collects data nobody reads (under D-01 A).
 - **Affects:** `is_swiss`, `bring_permit_reminder`
-- **Sources:** S3:T-10, S3:T-15, S3:T-16, S3:T-48 (claims: S3-005, S3-010, S3-037, S3-039)
+- **Sources:** S3:T-10, S3:T-48 (claims: S3-005, S3-010, S3-037, S3-039)
 
 ### D-05 — Permit as "C permit yes/no", asked only to non-Swiss residents
 - **Status:** decided

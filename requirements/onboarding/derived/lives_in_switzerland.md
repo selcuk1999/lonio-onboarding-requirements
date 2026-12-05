@@ -4,7 +4,7 @@ kind: derived
 type: boolean
 compute: None if address_country == None else address_country == 'CH'
 depends_on: [address_country]
-used_by: [zh_source_tax, hr_employer, pension_fund, source_tax_liable, is_swiss, canton, bring_permit_reminder]
+used_by: [zh_source_tax, hr_employer, pension_fund, source_tax_liable, is_swiss, canton, bring_permit_reminder, has_c_permit, spouse_lives_in_switzerland]
 sources: ['S3:T-48', 'S3:T-49', 'S1:centerOfLife__residenceInSwitzerland']
 decisions: [D-07, D-01]
 open_questions: []
