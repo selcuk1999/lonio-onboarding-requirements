@@ -1,0 +1,148 @@
+# Onboarding requirements pipeline
+
+A pipeline of AI agents and deterministic checks that turns raw sources (a live calculator,
+portal screenshots, a meeting transcript) into requirements that an engineering agent can
+build from **without asking a single question**. Every line carries proof.
+
+- **The result:** [`requirements/onboarding/`](requirements/onboarding/README.md). Start there.
+- **Its limits:** [`LIMITATIONS.md`](LIMITATIONS.md)
+- **How to run it:** [`CLAUDE.md`](CLAUDE.md), `/run-pipeline`, `/source-changed`, `Makefile`
+
+---
+
+## The idea in one picture
+
+```
+ S1 Zürich calculator (live) ─┐   0 INGEST        1 EXTRACT         2 RECONCILE       3 DECIDE       4 GENERATE          5 VERIFY
+ S2 Pension portal (7 PNG)  ──┼─▶ citable units ─▶ atomic claims  ─▶ one data model ─▶ human calls ─▶ requirements pkg ─▶ 3 reviewers
+ S3 HR meeting (PDF)        ──┘   (scripts +       (1 agent per      (conflicts,       (decisions     (writer agent,       + executable
+                                   1 vision agent)   source)           gaps, proposals)   with reasons)  fixed format)        checks
+                                   │                 │                 │                                  │                    │
+                                   snapshot.meta     check_claims.py   check_model.py                     lint.py              reports/
+                                   (change detect)   quotes verbatim,  every claim                        run_checks.py        evidence / cold-build
+                                                     100% coverage     accounted for                      scenarios, fuzz,     / privacy
+                                                                                                          calculator replay
+```
+
+Two kinds of work, deliberately separated:
+
+| Done by AI (judgement) | Done by code (no judgement needed, so no hallucination) |
+|---|---|
+| reading screenshots, understanding a conversation, merging concepts, proposing decisions, writing labels, reviewing | crawling the calculator, numbering sources, checking quotes are verbatim, coverage, lint, executing conditions, replaying the calculator, fuzzing |
+
+Each AI stage is followed by a code gate it must pass, and each AI stage has an independent AI reviewer
+that did not produce the work. **People decide** (stage 3). Agents only propose.
+
+---
+
+## Stages
+
+### 0 · Ingest: make every source citable
+**Why:** "proof for every line" needs stable addresses. If sources are not split into units with
+ids, an agent can only cite "the meeting", and nobody can check it.
+
+| Source | How | Output | Ref format |
+|---|---|---|---|
+| S1 Zürich source-tax calculator | `pipeline/ingest/crawl_calculator.js`: Playwright, **exhaustive crawl** of the live Angular app (every option of every question, 1,912 states, 1,010 end states). No AI: the calculator is ground truth, so we explore it mechanically instead of letting a model guess its logic. `calculator_to_md.py` computes for each question the exact condition under which it appears (minimised boolean conditions from the crawl). | `sources/S1-zh-calculator/questions.md`, `tree.md`, `outcomes.md`, `catalog.json`, `crawl.json` | `S1:civilStatus`, `S1:leaf:171` |
+| S2 Pension portal screenshots | `portal-transcriber` agent (vision): neutral transcription, every label, option, hint and error verbatim; a second pass re-checks the record against the images | `sources/S2-pension-portal/screens.md` | `S2:P-05.spouse_s_date_of_birth` |
+| S3 HR meeting | `transcript_to_turns.py`: PDF → numbered speaker turns | `sources/S3-hr-meeting/turns.md` | `S3:T-38` |
+
+Every source gets a `snapshot.meta` (hash / bundle id / crawl date) so that a change is **detected**, not discovered.
+
+### 1 · Extract: atomic claims, one agent per source
+**Why:** separating "what does each source say" from "what do we build" stops one source's wording from
+silently overriding another's, and makes each fact individually checkable.
+
+- **In:** one normalised source. **Out:** `work/01-claims/S*.yaml` (format: `pipeline/templates/claims.template.yaml`).
+- Agent: `claim-extractor`, run 3× in parallel. Each claim: kind, statement, evidence refs, **verbatim quote**,
+  who needs it, confidence, and `supersedes` for corrections (the meeting corrects itself several times).
+- **Gate `check_claims.py`:** every quote must appear verbatim in the cited unit (catches invention),
+  and every unit of the source (every turn, screenshot, calculator question) must be covered by a claim or
+  an explicit "no claim because ..." (catches silently skipped content).
+
+### 2 · Reconcile: one "ask once" model
+**Why:** this is where product thinking happens: the same fact asked by three consumers in three
+forms becomes one question; conflicts between sources become visible.
+
+- **In:** all claims. **Out:** `work/02-model/`: `concepts.md` (data dictionary with granularity and per-consumer
+  representation), `conflicts.md`, `gaps.md`, `decisions-proposed.md`, `exclusions.md`, `claim_map.yaml`.
+- Agent: `reconciler`. It walks every person named in the sources through the proposed rules **and** through the
+  calculator's outcomes, so cross-source contradictions surface.
+- **Gate `check_model.py`:** every claim of every source is mapped to a concept, conflict, gap or exclusion.
+
+### 3 · Decide: the human step
+**Why:** some questions are product decisions (granularity, what to do when sources disagree,
+what to build while a question is open). Agents must not take them silently.
+
+- **In:** conflicts, gaps, proposed decisions. **Out:** `work/03-decisions/decisions.md`, each entry with status,
+  context, decision, reason, sources, and who decided it.
+- Anything undecided becomes an **open question with an interim behaviour**, so engineering is never blocked.
+
+### 4 · Generate: the requirements package
+**Why:** a fixed format makes the output machine-checkable and reusable for the next process.
+
+- **In:** model + decisions. **Out:** `requirements/onboarding/` in the format defined in
+  [`pipeline/templates/SPEC_FORMAT.md`](pipeline/templates/SPEC_FORMAT.md):
+  one file per question / derived value / notice (YAML front matter = machine truth, Markdown body = explanation),
+  steps in `process.md`, one mapping file per consumer, decisions, open questions, out-of-scope, scenarios.
+- Each item answers the brief's checklist: *What? When do we ask? When is it required? What does it depend on? Who needs it?*
+- Conditions are written in a tiny, safe expression language, so **they can be executed**.
+- Agent: `requirements-writer`, which loops until the deterministic gates are green.
+
+### 5 · Verify: is it complete and correct?
+Deterministic (code):
+
+| Check | Catches |
+|---|---|
+| `lint.py` | format errors; unknown ids; `depends_on` not matching what the conditions actually read; refs that do not resolve; a calculator question neither mapped nor explicitly excluded; **a question that no consumer reads** (over-collection) |
+| `run_checks.py`: scenarios | every person from the sources (Julia, Maria, Tomás, Stefan, Daniel, Lena, Marco, ...) is filled through the form; expected derived values, asked / not asked, and consumer payloads |
+| `run_checks.py`: calculator replay | for each person liable to source tax, our answers are replayed on the crawled calculator; it must reach an end state. If not, **we ask too little** and the registration would be blocked |
+| `run_checks.py`: fuzz | thousands of random employees through the whole form: no consumer field may end up empty, the pension insurance start must be the 1st of a month, the calculator must always complete. This covers combinations nobody thought of |
+
+Independent AI reviewers (they did not write the requirements):
+
+| Agent | Question | Report |
+|---|---|---|
+| `evidence-auditor` | does each cited source really say this? was anything in the sources lost? | `reports/evidence-audit.md` |
+| `cold-builder` | reading **only** the requirements, what would an engineer have to ask? (target: 0) | `reports/cold-build.md` |
+| `privacy-reviewer` | is every question needed, only for those it is asked of, at the coarsest granularity? | `reports/privacy-review.md` |
+
+Findings go back to the writer. Anything that changes what we ask, of whom, or when goes back to the human first.
+
+---
+
+## How it stays correct over time
+- **Detect:** `snapshot.meta` per source; `make crawl` re-crawls the calculator and `make diff-sources` shows the diff
+  in questions, conditions and outcomes.
+- **Localise:** claims cite units, requirements cite claims' evidence. `grep` on a changed ref gives the impact set;
+  `depends_on` / `used_by` give the ripple.
+- **Re-prove:** the same gates run again. A removed calculator question fails lint (dangling mapping); a new one fails
+  lint (unmapped) **and** the replay (calculator asks something we do not answer). A changed rule shows up in the scenarios.
+- **Review the change, not everything:** `git diff requirements/` is the change for engineering, with its evidence.
+- Step by step: `.claude/commands/source-changed.md`.
+
+## Repository map
+```
+CLAUDE.md                     orchestration rules for Claude Code
+.claude/agents/               the 8 agents (one file each: role, input, output, rules)
+.claude/commands/             /run-pipeline, /source-changed
+pipeline/ingest/              stage 0 scripts (crawler, converters)
+pipeline/checks/              deterministic gates (claims, model, lint, scenarios/replay/fuzz)
+pipeline/templates/           the contract (SPEC_FORMAT.md) and templates for every artefact
+sources/raw/                  original inputs
+sources/S1-*/ S2-*/ S3-*/     normalised, citable sources (generated)
+work/01-claims/               stage 1 output
+work/02-model/                stage 2 output
+work/03-decisions/            stage 3: the human's decisions
+requirements/onboarding/      stage 4 output: THE DELIVERABLE
+reports/                      stage 5 reviewer reports
+```
+
+## Running it
+Requirements: Claude Code, Node 18+ with Playwright (Chromium), Python 3.10+ with PyYAML, `pdftotext`.
+Network: `www.zh.ch`, `www.services.zh.ch`.
+```
+make ingest          # stage 0 (deterministic part)
+claude               # then: /run-pipeline onboarding
+make verify          # all deterministic gates
+```
