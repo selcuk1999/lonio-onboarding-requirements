@@ -1,0 +1,1070 @@
+# requirements/onboarding/scenarios.yaml — executed by pipeline/checks/run_checks.py
+# Personas from the sources (cited in `sources`) and edge cases. Facts not given by a source are listed under `assumed`.
+scenarios:
+- id: julia_start_mid_month
+  description: Julia moved her first working day to 15 March; insurance starts on 1 April (S3:T-26)
+  sources:
+  - S3:T-26
+  - S3:T-28
+  assumed:
+  - year 2026
+  - last_name
+  - date_of_birth
+  - address (Zurich)
+  - canton
+  - civil_status single
+  - is_swiss true
+  answers:
+    first_working_day: '2026-03-15'
+    first_name: Julia
+    last_name: Muster
+    date_of_birth: '1990-06-10'
+    address_street: Bahnhofstrasse
+    address_house_number: '1'
+    address_postcode: '8001'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: single
+    is_swiss: true
+  expect:
+    insurance_start_date: '2026-04-01'
+    source_tax_liable: false
+    asked:
+    - first_working_day
+    - is_swiss
+    not_asked:
+    - has_c_permit
+    - church_member
+    - children
+    - bring_permit_reminder
+    outputs:
+      pension_fund:
+        S2:P-01.insurance_start_date: 01.04.2026
+        S2:P-01.civil_status: Single
+      hr_employer:
+        HR:first_working_day: 15.03.2026
+        HR:source_tax_liable: 'No'
+        HR:source_tax_reason: Swiss citizen
+      zh_source_tax: not_applicable
+    calculator_result: not_applicable
+- id: maria_c_permit
+  description: 'Maria (sales): Portuguese, C permit, does not do source tax (S3:T-38)'
+  sources:
+  - S3:T-38
+  assumed:
+  - last_name
+  - date_of_birth
+  - first_working_day
+  - lives in Switzerland (Zurich)
+  - civil_status single
+  answers:
+    first_working_day: '2026-05-04'
+    first_name: Maria
+    last_name: Silva
+    date_of_birth: '1988-02-20'
+    address_street: Seestrasse
+    address_house_number: '20'
+    address_postcode: '8002'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: single
+    is_swiss: false
+    has_c_permit: true
+  expect:
+    source_tax_liable: false
+    asked:
+    - is_swiss
+    - has_c_permit
+    - bring_permit_reminder
+    not_asked:
+    - spouse_lives_in_switzerland
+    - church_member
+    - spouse_has_income
+    - children
+    - daily_return_germany
+    - daily_return_liechtenstein
+    outputs:
+      hr_employer:
+        HR:source_tax_liable: 'No'
+        HR:source_tax_reason: C permit
+      zh_source_tax: not_applicable
+    calculator_result: not_applicable
+- id: tomas_spouse_exception
+  description: 'Tomás (logistics): Brazilian, B permit, Swiss wife, living in Winterthur: no source tax (S3:T-44)'
+  sources:
+  - S3:T-44
+  - S3:T-46
+  assumed:
+  - last_name
+  - date_of_birth
+  - first_working_day
+  - street / postcode
+  - canton Zurich
+  - spouse_date_of_birth
+  answers:
+    first_working_day: '2026-07-01'
+    first_name: Tomás
+    last_name: Pereira
+    date_of_birth: '1985-11-02'
+    address_street: Marktgasse
+    address_house_number: '5'
+    address_postcode: '8400'
+    address_town: Winterthur
+    address_country: CH
+    canton: Zurich
+    civil_status: married
+    spouse_date_of_birth: '1987-04-12'
+    is_swiss: false
+    has_c_permit: false
+    spouse_lives_in_switzerland: true
+    spouse_is_swiss: true
+  expect:
+    source_tax_liable: false
+    insurance_start_date: '2026-07-01'
+    asked:
+    - has_c_permit
+    - spouse_lives_in_switzerland
+    - spouse_is_swiss
+    - spouse_date_of_birth
+    - bring_permit_reminder
+    not_asked:
+    - spouse_has_c_permit
+    - church_member
+    - spouse_has_income
+    - children
+    - daily_return_germany
+    - daily_return_liechtenstein
+    outputs:
+      pension_fund:
+        S2:P-01.civil_status: Married
+        S2:P-05.spouse_s_date_of_birth: 12.04.1987
+        S2:P-01.canton: Zurich
+      hr_employer:
+        HR:source_tax_liable: 'No'
+        HR:source_tax_reason: Spouse or registered partner lives in Switzerland and is Swiss or has a C permit
+      zh_source_tax: not_applicable
+    calculator_result: not_applicable
+- id: stefan_konstanz_swiss_abroad
+  description: 'Stefan: Swiss, lives in Konstanz, still liable; certificate not yet provided (S3:T-48)'
+  sources:
+  - S3:T-48
+  - S3:T-49
+  - S3:T-50
+  assumed:
+  - last_name
+  - date_of_birth
+  - first_working_day
+  - street / postcode
+  - civil_status single
+  - not a church member
+  - no children
+  - returns daily
+  - certificate of residence not yet provided
+  answers:
+    first_working_day: '2026-04-13'
+    first_name: Stefan
+    last_name: Huber
+    date_of_birth: '1983-09-09'
+    address_street: Marktstätte
+    address_house_number: '3'
+    address_postcode: '78462'
+    address_town: Konstanz
+    address_country: DE
+    civil_status: single
+    church_member: false
+    children: []
+    daily_return_germany: true
+    residence_certificate_provided: false
+  expect:
+    lives_in_switzerland: false
+    residence_country_group: DE
+    source_tax_liable: true
+    insurance_start_date: '2026-05-01'
+    asked:
+    - daily_return_germany
+    - residence_certificate_provided
+    - bring_permit_reminder
+    - children
+    not_asked:
+    - is_swiss
+    - has_c_permit
+    - canton
+    - daily_return_reasonable
+    - daily_return_liechtenstein
+    outputs:
+      pension_fund:
+        S2:P-01.canton: null
+        S2:P-01.insurance_start_date: 01.05.2026
+      zh_source_tax:
+        S1:centerOfLife__residenceInSwitzerland: Nein
+        S1:centerOfLife__country: Deutschland
+        S1:centerOfLife__dailyReturnToGermany: Ja
+        S1:centerOfLife__gre1_gre2: Nein
+        S1:withChildren: Nein
+      hr_employer:
+        HR:source_tax_liable: 'Yes'
+        HR:source_tax_reason: 'Lives abroad: always liable'
+        HR:address_country: DE
+    calculator_result: 'Tarif: A0N'
+- id: liechtenstein_daily_return
+  description: 'Warehouse employee living in Liechtenstein, returns daily: calculator says no liability (S3:T-48, D-02)'
+  sources:
+  - S3:T-48
+  - S1:leaf:125
+  assumed:
+  - name
+  - date_of_birth
+  - first_working_day
+  - address
+  - civil_status single
+  - not a church member
+  - no children
+  - returns daily
+  answers:
+    first_working_day: '2026-02-02'
+    first_name: Elena
+    last_name: Marxer
+    date_of_birth: '1979-03-30'
+    address_street: Städtle
+    address_house_number: '10'
+    address_postcode: '9490'
+    address_town: Vaduz
+    address_country: LI
+    civil_status: single
+    church_member: false
+    children: []
+    daily_return_liechtenstein: true
+  expect:
+    source_tax_liable: true
+    residence_country_group: LI
+    asked:
+    - daily_return_liechtenstein
+    - bring_permit_reminder
+    not_asked:
+    - non_return_days_over_45
+    - is_swiss
+    - canton
+    outputs:
+      zh_source_tax:
+        S1:centerOfLife__country: Liechtenstein
+        S1:centerOfLife__dailyReturnToLiechtenstein: Ja
+      hr_employer:
+        HR:source_tax_liable: 'Yes'
+    calculator_result: Grundsätzlich keine Quellensteuerpflicht
+- id: liechtenstein_over_45_days
+  description: 'Warehouse employee living in Liechtenstein, no daily return, more than 45 non-return days: tariff (S3:T-48)'
+  sources:
+  - S3:T-48
+  - S1:leaf:217
+  assumed:
+  - name
+  - date_of_birth
+  - first_working_day
+  - address
+  - civil_status single
+  - not a church member
+  - no children
+  - does not return daily
+  - more than 45 non-return days
+  answers:
+    first_working_day: '2026-02-02'
+    first_name: Elena
+    last_name: Marxer
+    date_of_birth: '1979-03-30'
+    address_street: Städtle
+    address_house_number: '10'
+    address_postcode: '9490'
+    address_town: Vaduz
+    address_country: LI
+    civil_status: single
+    church_member: false
+    children: []
+    daily_return_liechtenstein: false
+    non_return_days_over_45: true
+  expect:
+    source_tax_liable: true
+    asked:
+    - non_return_days_over_45
+    outputs:
+      zh_source_tax:
+        S1:centerOfLife__dailyReturnToLiechtenstein: Nein
+        S1:centerOfLife__moreThanFortyFiveNonReturnDays: Ja
+    calculator_result: 'Tarif: A0N'
+- id: daniel_registered_partnership
+  description: 'Daniel (finance): registered partnership; no fund option, partner DOB collected for HR (S3:T-34, S3:T-36)'
+  sources:
+  - S3:T-34
+  - S3:T-36
+  assumed:
+  - last_name
+  - date_of_birth
+  - first_working_day
+  - address
+  - canton
+  - is_swiss true (nationality not given)
+  - partner's date of birth
+  answers:
+    first_working_day: '2026-03-01'
+    first_name: Daniel
+    last_name: Frei
+    date_of_birth: '1980-01-15'
+    address_street: Langstrasse
+    address_house_number: '44'
+    address_postcode: '8004'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: registered_partnership
+    spouse_date_of_birth: '1978-08-08'
+    is_swiss: true
+  expect:
+    pension_civil_status: null
+    tax_civil_status: Verheiratet oder eingetragene Partnerschaft
+    source_tax_liable: false
+    asked:
+    - spouse_date_of_birth
+    not_asked:
+    - spouse_lives_in_switzerland
+    - church_member
+    outputs:
+      pension_fund:
+        S2:P-01.civil_status: null
+        S2:P-05.spouse_s_date_of_birth: null
+        S2:P-01.insurance_start_date: 01.03.2026
+      hr_employer:
+        HR:partner_date_of_birth: 08.08.1978
+        HR:task_pension_civil_status: 'Civil status registered partnership has no option in the pension fund portal: clarify with Pensionskasse Muster before registering (OQ-03, OQ-04).'
+    calculator_result: not_applicable
+- id: lena_keller_portal_example
+  description: 'Lena Keller, the portal''s Single example (S2:P-04): exact registration payload'
+  sources:
+  - S2:P-03
+  - S2:P-04
+  assumed:
+  - first_working_day 20.04.2026 (any day from 02.04. to 01.05.2026 gives 01.05.2026)
+  - address
+  - is_swiss true
+  answers:
+    first_working_day: '2026-04-20'
+    first_name: Lena
+    last_name: Keller
+    date_of_birth: '1991-02-14'
+    address_street: Bahnhofstrasse
+    address_house_number: '1'
+    address_postcode: '8001'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: single
+    is_swiss: true
+  expect:
+    insurance_start_date: '2026-05-01'
+    not_asked:
+    - spouse_date_of_birth
+    outputs:
+      pension_fund:
+        S2:P-01.first_name: Lena
+        S2:P-01.last_name: Keller
+        S2:P-01.date_of_birth: 14.02.1991
+        S2:P-01.canton: Zurich
+        S2:P-01.insurance_start_date: 01.05.2026
+        S2:P-01.civil_status: Single
+        S2:P-05.spouse_s_date_of_birth: null
+    calculator_result: not_applicable
+- id: marco_rossi_portal_example
+  description: 'Marco Rossi, the portal''s Married example (S2:P-05): exact payload incl. spouse''s date of birth'
+  sources:
+  - S2:P-05
+  - S2:P-07
+  assumed:
+  - first_working_day 18.05.2026
+  - address in Bern
+  - is_swiss true
+  answers:
+    first_working_day: '2026-05-18'
+    first_name: Marco
+    last_name: Rossi
+    date_of_birth: '1985-09-03'
+    address_street: Marktgasse
+    address_house_number: '8'
+    address_postcode: '3011'
+    address_town: Bern
+    address_country: CH
+    canton: Bern
+    civil_status: married
+    spouse_date_of_birth: '1987-11-22'
+    is_swiss: true
+  expect:
+    insurance_start_date: '2026-06-01'
+    asked:
+    - spouse_date_of_birth
+    not_asked:
+    - spouse_lives_in_switzerland
+    outputs:
+      pension_fund:
+        S2:P-01.first_name: Marco
+        S2:P-01.last_name: Rossi
+        S2:P-01.date_of_birth: 03.09.1985
+        S2:P-01.canton: Bern
+        S2:P-01.insurance_start_date: 01.06.2026
+        S2:P-01.civil_status: Married
+        S2:P-05.spouse_s_date_of_birth: 22.11.1987
+    calculator_result: not_applicable
+- id: edge_start_on_first
+  description: 'First working day on the 1st: insurance starts that day (S3:T-28); divorced: no spouse DOB'
+  sources:
+  - S3:T-28
+  - S3:T-32
+  assumed:
+  - all personal data
+  answers:
+    first_working_day: '2026-06-01'
+    first_name: Lea
+    last_name: Erster
+    date_of_birth: '1995-05-05'
+    address_street: Bahnhofstrasse
+    address_house_number: '1'
+    address_postcode: '8001'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: divorced
+    is_swiss: true
+  expect:
+    insurance_start_date: '2026-06-01'
+    not_asked:
+    - spouse_date_of_birth
+    outputs:
+      pension_fund:
+        S2:P-01.insurance_start_date: 01.06.2026
+        S2:P-01.civil_status: Divorced
+    calculator_result: not_applicable
+- id: edge_swiss_resident_no_tax_questions
+  description: 'Swiss living in Switzerland, married: nothing about tax, permit or spouse nationality is asked; year roll-over'
+  sources:
+  - S3:T-08
+  - S3:T-10
+  - D-03
+  assumed:
+  - all personal data
+  answers:
+    first_working_day: '2026-12-31'
+    first_name: Beat
+    last_name: Schweizer
+    date_of_birth: '1970-12-24'
+    address_street: Bahnhofstrasse
+    address_house_number: '1'
+    address_postcode: '8001'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: married
+    spouse_date_of_birth: '1972-01-01'
+    is_swiss: true
+  expect:
+    insurance_start_date: '2027-01-01'
+    source_tax_liable: false
+    asked:
+    - is_swiss
+    not_asked:
+    - has_c_permit
+    - spouse_lives_in_switzerland
+    - spouse_is_swiss
+    - spouse_has_c_permit
+    - bring_permit_reminder
+    - church_member
+    - spouse_has_income
+    - children
+    - daily_return_germany
+    - daily_return_liechtenstein
+    outputs:
+      pension_fund:
+        S2:P-01.insurance_start_date: 01.01.2027
+      zh_source_tax: not_applicable
+    calculator_result: not_applicable
+- id: edge_b_permit_single_with_child
+  description: 'Non-Swiss, B permit, single in Zurich with a minor child in the household (sole custody): calculator result'
+  sources:
+  - S3:T-10
+  - S3:T-38
+  - S1:child-N__parentalCareCustody
+  assumed:
+  - all personal data
+  - child facts
+  answers:
+    first_working_day: '2026-08-10'
+    first_name: Ivan
+    last_name: Petrov
+    date_of_birth: '1992-07-07'
+    address_street: Hardstrasse
+    address_house_number: 12a
+    address_postcode: '8005'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: single
+    is_swiss: false
+    has_c_permit: false
+    church_member: false
+    children:
+    - child_group: minor
+      child_in_same_household: true
+      child_custody_type: sole
+  expect:
+    source_tax_liable: true
+    has_children: true
+    asked:
+    - church_member
+    - children
+    - bring_permit_reminder
+    not_asked:
+    - spouse_has_income
+    - daily_return_germany
+    outputs:
+      zh_source_tax:
+        S1:incomeType: Erwerbseinkommen
+        S1:civilStatus: Ledig, Geschieden, Getrennt, Verwitwet
+        S1:religiousAffiliation: Keine oder andere
+        S1:withChildren: Ja
+        S1:child-1__childGroup: Minderjährig
+        S1:child-1__childInSameHousehold: Ja
+        S1:child-1__parentalCareCustody: Alleiniges Sorgerecht
+        S1:centerOfLife__residenceInSwitzerland: Ja
+      hr_employer:
+        HR:source_tax_reason: Not Swiss, no C permit, no spouse exception
+    calculator_result: 'Tarif: H1N'
+- id: edge_german_commuter_gre1
+  description: 'German resident commuting daily, certificate of residence provided: German tariff letter L'
+  sources:
+  - S1:centerOfLife__gre1_gre2
+  - S1:leaf:212
+  assumed:
+  - all personal data
+  answers:
+    first_working_day: '2026-09-14'
+    first_name: Jonas
+    last_name: Weber
+    date_of_birth: '1987-10-10'
+    address_street: Hauptstrasse
+    address_house_number: '7'
+    address_postcode: '79539'
+    address_town: Lörrach
+    address_country: DE
+    civil_status: single
+    church_member: false
+    children: []
+    daily_return_germany: true
+    residence_certificate_provided: true
+  expect:
+    outputs:
+      zh_source_tax:
+        S1:centerOfLife__gre1_gre2: Ja
+      hr_employer:
+        HR:task_cross_border_followup: null
+    calculator_result: 'Tarif: L0N'
+- id: edge_german_no_daily_return_reasonable
+  description: 'German resident, no daily return although reasonable, proof of >60 days not yet provided: German tariff, HR follow-up'
+  sources:
+  - S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
+  - S1:centerOfLife__gre3
+  - D-19
+  assumed:
+  - all personal data
+  answers:
+    first_working_day: '2026-01-12'
+    first_name: Klara
+    last_name: Brunner
+    date_of_birth: '1975-04-04'
+    address_street: Seeweg
+    address_house_number: '2'
+    address_postcode: '88131'
+    address_town: Lindau
+    address_country: DE
+    civil_status: single
+    church_member: true
+    children: []
+    daily_return_germany: false
+    daily_return_reasonable: true
+    proof_non_return_days_over_60: false
+  expect:
+    asked:
+    - daily_return_reasonable
+    - proof_non_return_days_over_60
+    not_asked:
+    - residence_certificate_provided
+    outputs:
+      hr_employer:
+        HR:task_cross_border_followup: 'Source tax was determined with documents not yet provided or with an estimate of non-return days: re-run the Zurich calculator when the document arrives or the number
+          of non-return days changes (D-19).'
+    calculator_result: 'Tarif: L0Y'
+- id: edge_german_return_not_reasonable
+  description: 'German resident, no daily return and not reasonable: normal tariff, no proof question'
+  sources:
+  - S1:centerOfLife__dailyReturnToCountryOfResidenceReasonable
+  - S1:leaf:215
+  assumed:
+  - all personal data
+  answers:
+    first_working_day: '2026-03-02'
+    first_name: Paul
+    last_name: Graf
+    date_of_birth: '1981-08-18'
+    address_street: Ringstrasse
+    address_house_number: '9'
+    address_postcode: '78224'
+    address_town: Singen
+    address_country: DE
+    civil_status: single
+    church_member: false
+    children: []
+    daily_return_germany: false
+    daily_return_reasonable: false
+  expect:
+    not_asked:
+    - proof_non_return_days_over_60
+    calculator_result: 'Tarif: A0N'
+- id: edge_other_country_resident
+  description: 'Resident of France (''Anderes Land''): liable, no cross-border question (S1:leaf:71)'
+  sources:
+  - S1:centerOfLife__country
+  - S1:leaf:71
+  - S3:T-48
+  assumed:
+  - all personal data
+  answers:
+    first_working_day: '2026-10-05'
+    first_name: Luc
+    last_name: Moreau
+    date_of_birth: '1990-02-28'
+    address_street: Rue Principale
+    address_house_number: '4'
+    address_postcode: '68300'
+    address_town: Saint-Louis
+    address_country: FR
+    civil_status: single
+    church_member: false
+    children: []
+  expect:
+    residence_country_group: other
+    source_tax_liable: true
+    not_asked:
+    - daily_return_germany
+    - daily_return_liechtenstein
+    - is_swiss
+    - canton
+    outputs:
+      zh_source_tax:
+        S1:centerOfLife__country: Anderes Land
+      hr_employer:
+        HR:task_pension_canton: 'Employee lives abroad: the pension fund field Canton cannot be filled from the form. Clarify with Pensionskasse Muster which canton to enter before registering (OQ-01).'
+    calculator_result: 'Tarif: A0N'
+- id: edge_married_spouse_abroad
+  description: 'Non-Swiss, no C permit, married, spouse lives abroad: exception cannot apply, liable; partner works -> C'
+  sources:
+  - S3:T-44
+  - S1:partnerEmployed
+  - S1:leaf:84
+  assumed:
+  - all personal data
+  answers:
+    first_working_day: '2026-11-16'
+    first_name: Ana
+    last_name: Costa
+    date_of_birth: '1989-03-03'
+    address_street: Albisstrasse
+    address_house_number: '30'
+    address_postcode: '8038'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: married
+    spouse_date_of_birth: '1990-09-09'
+    is_swiss: false
+    has_c_permit: false
+    spouse_lives_in_switzerland: false
+    church_member: false
+    spouse_has_income: true
+    children: []
+  expect:
+    source_tax_liable: true
+    not_asked:
+    - spouse_is_swiss
+    - spouse_has_c_permit
+    outputs:
+      zh_source_tax:
+        S1:civilStatus: Verheiratet oder eingetragene Partnerschaft
+        S1:partnerEmployed: Ja
+    calculator_result: 'Tarif: C0N'
+- id: edge_married_spouse_no_c_permit
+  description: 'Non-Swiss, married, spouse lives here but is neither Swiss nor C: liable; partner without income -> B'
+  sources:
+  - S3:T-44
+  - S3:T-46
+  - S1:leaf:88
+  assumed:
+  - all personal data
+  answers:
+    first_working_day: '2026-02-16'
+    first_name: Mehmet
+    last_name: Yilmaz
+    date_of_birth: '1984-12-12'
+    address_street: Badenerstrasse
+    address_house_number: '100'
+    address_postcode: '8004'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: married
+    spouse_date_of_birth: '1986-06-06'
+    is_swiss: false
+    has_c_permit: false
+    spouse_lives_in_switzerland: true
+    spouse_is_swiss: false
+    spouse_has_c_permit: false
+    church_member: false
+    spouse_has_income: false
+    children: []
+  expect:
+    source_tax_liable: true
+    asked:
+    - spouse_has_c_permit
+    - spouse_has_income
+    outputs:
+      zh_source_tax:
+        S1:partnerEmployed: Nein
+    calculator_result: 'Tarif: B0N'
+- id: edge_registered_partner_c_permit
+  description: 'Non-Swiss in a registered partnership, partner has a C permit and lives here: exception applies (D-10)'
+  sources:
+  - S3:T-44
+  - D-10
+  assumed:
+  - all personal data
+  answers:
+    first_working_day: '2026-04-07'
+    first_name: Sam
+    last_name: Okafor
+    date_of_birth: '1986-01-20'
+    address_street: Hohlstrasse
+    address_house_number: '15'
+    address_postcode: '8004'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: registered_partnership
+    spouse_date_of_birth: '1985-05-05'
+    is_swiss: false
+    has_c_permit: false
+    spouse_lives_in_switzerland: true
+    spouse_is_swiss: false
+    spouse_has_c_permit: true
+  expect:
+    source_tax_liable: false
+    asked:
+    - spouse_lives_in_switzerland
+    - spouse_is_swiss
+    - spouse_has_c_permit
+    not_asked:
+    - church_member
+    outputs:
+      hr_employer:
+        HR:source_tax_reason: Spouse or registered partner lives in Switzerland and is Swiss or has a C permit
+      zh_source_tax: not_applicable
+    calculator_result: not_applicable
+- id: edge_separated
+  description: 'Separated, non-Swiss: no fund option (HR task), calculator group ''Ledig, ...'', no spouse questions'
+  sources:
+  - S1:civilStatus
+  - S2:P-03.civil_status
+  assumed:
+  - all personal data
+  answers:
+    first_working_day: '2026-06-15'
+    first_name: Nina
+    last_name: Kovac
+    date_of_birth: '1983-07-21'
+    address_street: Josefstrasse
+    address_house_number: '3'
+    address_postcode: '8005'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: separated
+    is_swiss: false
+    has_c_permit: false
+    church_member: true
+    children: []
+  expect:
+    pension_civil_status: null
+    tax_civil_status: Ledig, Geschieden, Getrennt, Verwitwet
+    not_asked:
+    - spouse_date_of_birth
+    - spouse_lives_in_switzerland
+    - spouse_has_income
+    outputs:
+      pension_fund:
+        S2:P-01.civil_status: null
+      hr_employer:
+        HR:task_pension_civil_status: 'Civil status separated has no option in the pension fund portal: clarify with Pensionskasse Muster before registering (OQ-03, OQ-04).'
+    calculator_result: 'Tarif: A0Y'
+- id: edge_adult_child_away
+  description: Widowed, adult child in first education living elsewhere, mainly supported
+  sources:
+  - S1:child-N__financiallySupported
+  - S1:leaf:250
+  assumed:
+  - all personal data
+  - child facts
+  answers:
+    first_working_day: '2026-05-11'
+    first_name: Omar
+    last_name: Haddad
+    date_of_birth: '1980-10-01'
+    address_street: Wehntalerstrasse
+    address_house_number: '50'
+    address_postcode: '8057'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: widowed
+    is_swiss: false
+    has_c_permit: false
+    church_member: false
+    children:
+    - child_group: adult_in_first_education
+      child_in_same_household: false
+      child_mainly_supported: true
+  expect:
+    outputs:
+      pension_fund:
+        S2:P-01.civil_status: Widowed
+      zh_source_tax:
+        S1:child-1__childGroup: Volljährig und in Erstausbildung
+        S1:child-1__childInSameHousehold: Nein
+        S1:child-1__financiallySupported: Ja
+    calculator_result: 'Tarif: A1N'
+- id: edge_two_children_single
+  description: 'Single, two children: adult in first education living with both parents, minor with shared custody and alternating care (child-1, child-2)'
+  sources:
+  - S1:child-N__household
+  - S1:child-N__alternatingCustody
+  - S1:child-N__mainFinancialContributor
+  - OQ-07
+  assumed:
+  - all personal data
+  - child facts
+  answers:
+    first_working_day: '2026-09-01'
+    first_name: Sofia
+    last_name: Lindqvist
+    date_of_birth: '1988-08-08'
+    address_street: Forchstrasse
+    address_house_number: '11'
+    address_postcode: '8008'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: single
+    is_swiss: false
+    has_c_permit: false
+    church_member: false
+    children:
+    - child_group: adult_in_first_education
+      child_in_same_household: true
+      child_common_household_other_parent: true
+      child_main_financial_contributor: me
+    - child_group: minor
+      child_in_same_household: true
+      child_custody_type: shared
+      child_common_household_other_parent: false
+      child_alternating_care: true
+      child_main_financial_contributor: other_parent
+  expect:
+    outputs:
+      zh_source_tax:
+        S1:child-1__household: Ja
+        S1:child-1__mainFinancialContributor: Quellensteuerpflichtige Person
+        S1:child-1__financiallySupported: null
+        S1:child-2__parentalCareCustody: Geteiltes Sorgerecht
+        S1:child-2__household: Nein
+        S1:child-2__alternatingCustody: Ja
+        S1:child-2__mainFinancialContributor: Anderer Elternteil
+    calculator_result: 'Tarif: H1N'
+- id: edge_married_child_elsewhere
+  description: Married, minor child living elsewhere with shared custody, no alternating care (married-group question 'Geteiltes Sorgerecht')
+  sources:
+  - S1:child-N__custody
+  - S1:child-N__alternatingCustody
+  assumed:
+  - all personal data
+  - child facts
+  answers:
+    first_working_day: '2026-07-20'
+    first_name: Ravi
+    last_name: Iyer
+    date_of_birth: '1982-02-02'
+    address_street: Universitätstrasse
+    address_house_number: '6'
+    address_postcode: '8006'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: married
+    spouse_date_of_birth: '1984-04-04'
+    is_swiss: false
+    has_c_permit: false
+    spouse_lives_in_switzerland: false
+    church_member: false
+    spouse_has_income: true
+    children:
+    - child_group: minor
+      child_in_same_household: false
+      child_shared_custody: true
+      child_alternating_care: false
+  expect:
+    outputs:
+      zh_source_tax:
+        S1:child-1__custody: Ja
+        S1:child-1__parentalCare: null
+        S1:child-1__alternatingCustody: Nein
+    calculator_result: 'Tarif: C0N'
+- id: edge_single_child_elsewhere_no_custody
+  description: Divorced, minor child living elsewhere, no parental custody (single-group question 'Elterliche Sorge')
+  sources:
+  - S1:child-N__parentalCare
+  assumed:
+  - all personal data
+  - child facts
+  answers:
+    first_working_day: '2026-03-23'
+    first_name: Eva
+    last_name: Novak
+    date_of_birth: '1991-11-11'
+    address_street: Zentralstrasse
+    address_house_number: '2'
+    address_postcode: '8003'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: divorced
+    is_swiss: false
+    has_c_permit: false
+    church_member: false
+    children:
+    - child_group: minor
+      child_in_same_household: false
+      child_has_custody: false
+  expect:
+    not_asked: []
+    outputs:
+      zh_source_tax:
+        S1:child-1__parentalCare: Nein
+        S1:child-1__custody: null
+        S1:child-1__alternatingCustody: null
+    calculator_result: 'Tarif: A0N'
+- id: edge_german_proof_provided
+  description: 'German resident, no daily return although reasonable, proof of >60 non-return days provided: normal tariff (S1:leaf:357)'
+  sources:
+  - S1:centerOfLife__gre3
+  - S1:leaf:357
+  assumed:
+  - all personal data
+  answers:
+    first_working_day: '2026-08-03'
+    first_name: Tim
+    last_name: Albrecht
+    date_of_birth: '1986-06-16'
+    address_street: Bergweg
+    address_house_number: '1'
+    address_postcode: '79761'
+    address_town: Waldshut-Tiengen
+    address_country: DE
+    civil_status: single
+    church_member: false
+    children: []
+    daily_return_germany: false
+    daily_return_reasonable: true
+    proof_non_return_days_over_60: true
+  expect:
+    outputs:
+      zh_source_tax:
+        S1:centerOfLife__gre3: Ja
+      hr_employer:
+        HR:task_cross_border_followup: null
+    calculator_result: 'Tarif: A0N'
+- id: edge_single_child_elsewhere_alternating
+  description: 'Single, minor child living elsewhere, custody and alternating care, employee is main contributor: child counts (H1)'
+  sources:
+  - S1:child-N__parentalCare
+  - S1:child-N__alternatingCustody
+  - S1:child-N__mainFinancialContributor
+  assumed:
+  - all personal data
+  - child facts
+  answers:
+    first_working_day: '2026-10-19'
+    first_name: Mia
+    last_name: Horvat
+    date_of_birth: '1990-12-01'
+    address_street: Kalkbreitestrasse
+    address_house_number: '9'
+    address_postcode: '8003'
+    address_town: Zürich
+    address_country: CH
+    canton: Zurich
+    civil_status: single
+    is_swiss: false
+    has_c_permit: false
+    church_member: false
+    children:
+    - child_group: minor
+      child_in_same_household: false
+      child_has_custody: true
+      child_alternating_care: true
+      child_main_financial_contributor: me
+  expect:
+    outputs:
+      zh_source_tax:
+        S1:child-1__parentalCare: Ja
+        S1:child-1__alternatingCustody: Ja
+        S1:child-1__mainFinancialContributor: Quellensteuerpflichtige Person
+    calculator_result: 'Tarif: H1N'
+- id: liechtenstein_45_days_or_fewer
+  description: 'Liechtenstein resident, no daily return, at most 45 non-return days: no liability (S1:leaf:216); HR follow-up on the estimate'
+  sources:
+  - S3:T-48
+  - S1:leaf:216
+  - D-19
+  assumed:
+  - name
+  - date_of_birth
+  - first_working_day
+  - address
+  - civil_status single
+  - not a church member
+  - no children
+  answers:
+    first_working_day: '2026-02-02'
+    first_name: Elena
+    last_name: Marxer
+    date_of_birth: '1979-03-30'
+    address_street: Städtle
+    address_house_number: '10'
+    address_postcode: '9490'
+    address_town: Vaduz
+    address_country: LI
+    civil_status: single
+    church_member: false
+    children: []
+    daily_return_liechtenstein: false
+    non_return_days_over_45: false
+  expect:
+    outputs:
+      zh_source_tax:
+        S1:centerOfLife__moreThanFortyFiveNonReturnDays: Nein
+      hr_employer:
+        HR:task_cross_border_followup: 'Source tax was determined with documents not yet provided or with an estimate of non-return days: re-run the Zurich calculator when the document arrives or the number
+          of non-return days changes (D-19).'
+    calculator_result: Grundsätzlich keine Quellensteuerpflicht

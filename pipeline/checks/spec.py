@@ -113,6 +113,10 @@ class Spec:
                 except TypeError:
                     pass
         missing = sorted(i for i in required if env.get(i) in (None, "") and self.items[i].get("type") != "list")
+        # required answers missing inside list entries (e.g. a child) count too: children[2].child_group
+        for lid, subs in entries.items():
+            for k, sub in enumerate(subs, 1):
+                missing += [f"{lid}[{k}].{m}" for m in sub["missing"]]
         extra = sorted(i for i in answers if i in ids and i not in asked and answers[i] not in (None, [], ""))
         return {"values": {i: env[i] for i in ids}, "asked": asked, "required": required,
                 "missing": missing, "extra": extra, "entries": entries}

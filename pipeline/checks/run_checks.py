@@ -55,8 +55,10 @@ def payload(output, res):
         t = m["target"]
         if m.get("for_each"):
             lst = env.get(m["for_each"]) or []
+            subs = res.get("entries", {}).get(m["for_each"], [])
             for k, entry in enumerate(lst, 1):
                 e2 = dict(env, **entry)
+                asked = res["asked"] | (subs[k - 1]["asked"] if k - 1 < len(subs) else set())
                 try:
                     if "when" in m and not evaluate(m["when"], e2, asked):
                         continue
@@ -67,6 +69,7 @@ def payload(output, res):
                 if v in (None, "") and m.get("required", True):
                     problems.append(f"{t}[{k}]: no value (data we did not collect)")
             continue
+        asked = res["asked"]
         try:
             if "when" in m and not evaluate(m["when"], env, asked):
                 continue
@@ -79,20 +82,47 @@ def payload(output, res):
     return True, out, problems
 
 
-def replay(calc_answers):
-    """Walk the crawled calculator with our answers. Returns (result_text | None, problems)."""
-    node, problems = by_id[0], []
-    # child-k (k>1) blocks are structurally identical to child-1 (verified at ingest);
-    # we replay child-1 with the first child and validate the others against the same block.
-    while not node.get("leaf"):
+def _walk(node, answer_for, stop=None):
+    """Follow answers from `node` until a leaf (or until `stop(node)` is true)."""
+    while not node.get("leaf") and not (stop and stop(node)):
         q = node["next"]
-        a = calc_answers.get("S1:" + q)
+        a = answer_for(q)
         options = {label_of[by_id[c]["path"][-1]]: c for c in kids[node["id"]]}
         if a is None:
-            return None, problems + [f"calculator asks {q} but we have no answer"]
+            return None, [f"calculator asks {q} but we have no answer"]
         if a not in options:
-            return None, problems + [f"answer {a!r} is not an option of {q} ({list(options)})"]
+            return None, [f"answer {a!r} is not an option of {q} ({list(options)})"]
         node = by_id[options[a]]
+    return node, []
+
+
+def replay(calc_answers):
+    """Walk the crawled calculator with our answers. Returns (result_text | None, problems).
+    The crawl explored one child block (child-1). The main walk uses child 1. Every further child k
+    is walked through the same child-1 block, from the node where the block starts in this path,
+    with its answers renamed child-k -> child-1: each must reach the end of the block."""
+    start = {"node": None}
+
+    def main_answer(q):
+        if q.startswith("child-1__") and start["node"] is None:
+            start["node"] = current["node"]
+        return calc_answers.get("S1:" + q)
+    current = {"node": by_id[0]}
+    node, problems = by_id[0], []
+    while not node.get("leaf"):
+        current["node"] = node
+        end, p = _walk(node, main_answer, stop=lambda n: n is not node)
+        if p:
+            return None, p
+        node = end
+    k = 2
+    while start["node"] is not None and any(key.startswith(f"S1:child-{k}__") for key in calc_answers):
+        kk = k
+        end, p = _walk(start["node"], lambda q: calc_answers.get("S1:" + q.replace("child-1__", f"child-{kk}__"))
+                       if q.startswith("child-1__") else calc_answers.get("S1:" + q),
+                       stop=lambda n: not n.get("next", "").startswith("child-1__"))
+        problems += [f"child {k}: {x}" for x in p]
+        k += 1
     return node["state"]["result"].split("\n")[0], problems
 
 
@@ -206,7 +236,20 @@ def random_person(rnd):
         changed = False
         for q in res["asked"]:
             f = S.items[q]
-            if f.get("kind") != "question" or q in answers:
+            if f.get("kind") != "question":
+                continue
+            if f.get("type") == "list" and q in answers:
+                # later answers can make new per-entry questions visible: complete existing entries
+                for e in answers[q]:
+                    for _ in range(8):
+                        sub = S._fill(S.list_items(q), e, outer=res["values"], strict=False)
+                        new = [sq for sq in sub["asked"] if S.items[sq].get("kind") == "question" and sq not in e]
+                        for sq in new:
+                            e[sq] = rand_value(S.items[sq], rnd); changed = True
+                        if not new:
+                            break
+                continue
+            if q in answers:
                 continue
             if f.get("type") == "list":
                 entries = []
