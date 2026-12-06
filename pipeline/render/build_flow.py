@@ -313,7 +313,9 @@ def route(p):
     n_child = sum(len([q for q in e["asked"] if S.items[q]["kind"] == "question"]) for e in res["entries"].get("children", []))
     tasks = [str(val) for t, val in hr.items() if t.startswith("HR:task_") and val]
     asked_labels = [S.items[q]["label"] for q in S.ordered([q for q in asked if S.items[q]["kind"] == "question"])]
+    asked_ids = set(asked) | {q for e in res["entries"].get("children", []) for q in e["asked"]}
     return {
+        "asked_ids": sorted(asked_ids),
         "id": p["id"], "desc": p.get("description", ""), "lit": sorted(lit), "edges": sorted(edges),
         "liable": liable, "reason": hr.get("HR:source_tax_reason"), "calc": calc,
         "ins": pf.get("S2:P-01.insurance_start_date"), "pf_civil": pf.get("S2:P-01.civil_status"),
@@ -361,6 +363,217 @@ def fig_change():
             b.append(arrow([(x - 27, 63), (x, 63)]))
     return svg(1200, 120, "".join(b), "When a source changes: detect, localise, rerun the affected stages, decide, re-prove, hand over the diff")
 
+
+
+# ------------------------------------------------------------------ figure: question map (every question, when, who needs it)
+from expr import names as expr_names
+
+# short label, when it is asked (plain words), category. Checked below: every question and notice must be here,
+# and the plain words must name every item the real condition reads (so they cannot silently drift).
+PLAIN = {
+    "first_working_day": ("First working day", "everyone", "all"),
+    "first_name": ("First name", "everyone", "all"),
+    "last_name": ("Last name", "everyone", "all"),
+    "date_of_birth": ("Date of birth", "everyone", "all"),
+    "address_street": ("Street", "everyone", "all"),
+    "address_house_number": ("House number", "everyone", "all"),
+    "address_postcode": ("Postcode", "everyone", "all"),
+    "address_town": ("Town", "everyone", "all"),
+    "address_country": ("Country", "everyone", "all"),
+    "canton": ("Canton", "lives in Switzerland", "ch"),
+    "civil_status": ("Civil status", "everyone", "all"),
+    "spouse_date_of_birth": ("Spouse’s date of birth", "married or registered partnership", "fam"),
+    "is_swiss": ("Swiss citizen?", "lives in Switzerland", "ch"),
+    "has_c_permit": ("C permit?", "lives in CH, not Swiss", "ch"),
+    "spouse_lives_in_switzerland": ("Spouse lives in Switzerland?", "lives in CH, not Swiss, no C, married", "ch"),
+    "spouse_is_swiss": ("Spouse Swiss?", "spouse lives in Switzerland", "ch"),
+    "spouse_has_c_permit": ("Spouse has a C permit?", "spouse in CH, not Swiss", "ch"),
+    "church_member": ("Member of a recognised church?", "liable", "tax"),
+    "spouse_has_income": ("Spouse has income?", "liable, married or partnered", "tax"),
+    "children": ("Children (a list)", "liable", "tax"),
+    "child_group": ("Minor, or adult in first education?", "every child", "kid"),
+    "child_in_same_household": ("Lives in your household?", "every child", "kid"),
+    "child_custody_type": ("Shared or sole custody?", "minor, in household", "kid"),
+    "child_has_custody": ("Do you have custody?", "minor, elsewhere, not married", "kid"),
+    "child_shared_custody": ("Do you share custody?", "minor, elsewhere, married", "kid"),
+    "child_common_household_other_parent": ("Live with the other parent?", "in household: adult or shared custody", "kid"),
+    "child_alternating_care": ("Alternating care?", "minor with custody, parents apart", "kid"),
+    "child_main_financial_contributor": ("Who pays more?", "alternating care, or with other parent", "kid"),
+    "child_mainly_supported": ("You pay more than half?", "adult, not with both parents", "kid"),
+    "daily_return_germany": ("Germany: return home daily?", "liable, lives in Germany", "tax"),
+    "residence_certificate_provided": ("Certificate of residence provided?", "… returns daily", "tax"),
+    "daily_return_reasonable": ("Daily return reasonable (< 100 km)?", "… does not return daily", "tax"),
+    "proof_non_return_days_over_60": ("Proof of > 60 days away provided?", "… return reasonable", "tax"),
+    "daily_return_liechtenstein": ("Liechtenstein: return home daily?", "liable, lives in Liechtenstein", "tax"),
+    "non_return_days_over_45": ("More than 45 days away?", "… does not return daily", "tax"),
+    "bring_permit_reminder": ("Notice: bring your permit", "not Swiss, or lives abroad", "ch"),
+}
+DERIVED_PLAIN = {
+    "insurance_start_date": "Insurance start (a 1st)",
+    "lives_in_switzerland": "Lives in Switzerland",
+    "residence_country_group": "Country group",
+    "source_tax_liable": "Liable for source tax",
+    "pension_civil_status": "Civil status for the fund",
+    "tax_civil_status": "Civil status for the tax",
+    "has_children": "Has children",
+    "tax_income_type": "Income type (fixed)",
+}
+RECV = {"pension_fund": "Pension fund", "zh_source_tax": "Zurich calculator", "hr_employer": "HR record + tasks"}
+CAT_TXT = {"all": "everyone", "ch": "only some residents", "fam": "only married / partnered", "tax": "only if liable", "kid": "per child"}
+
+_missing = [i for i, f in S.items.items() if f["kind"] in ("question", "notice") and i not in PLAIN]
+assert not _missing, f"build_flow PLAIN has no entry for {_missing}"
+assert not [i for i, f in S.items.items() if f["kind"] == "derived" and i not in DERIVED_PLAIN]
+
+
+def qmap():
+    order = S.ordered([i for i, f in S.items.items() if f["kind"] in ("question", "notice")])
+    steps = S.process.get("steps", [])
+    rows, y = [], 16
+    ROW, HEAD = 27, 34
+    ypos = {}
+    for st in steps:
+        its = [i for i in order if S.items[i].get("step") == st["id"]]
+        if not its:
+            continue
+        cond = st.get("show_when", "true")
+        ctext = {"true": "everyone", "lives_in_switzerland": "only if living in Switzerland",
+                 "source_tax_liable": "only if liable for source tax"}.get(str(cond), str(cond))
+        rows.append(f'<text x="20" y="{y + 21}" font-size="15" font-weight="700">{esc(st.get("title", st["id"]))}</text>'
+                    f'<text x="560" y="{y + 21}" font-size="12" text-anchor="end" class="sub">step shown to: {esc(ctext)}</text>')
+        y += HEAD
+        for i in its:
+            lab, when, cat = PLAIN[i]
+            ind = 16 if S.items[i].get("parent_list") else 0
+            ypos[i] = y + ROW / 2
+            rows.append(f'<g class="qr c-{cat}" data-q="{i}" tabindex="0"><rect x="16" y="{y}" width="548" height="{ROW - 2}" rx="4" class="rowbg"/>'
+                        f'<rect x="16" y="{y}" width="4" height="{ROW - 2}" class="tick"/>'
+                        f'<text x="{28 + ind}" y="{y + 18}" font-size="14" font-weight="600">{"↳ " if ind else ""}{esc(lab)}</text>'
+                        f'<text x="556" y="{y + 18}" font-size="12.5" text-anchor="end" class="when">{esc(when)}</text></g>')
+            y += ROW
+        y += 8
+    H = y + 10
+    # computed values: placed near the mean of their inputs
+    dv = [i for i, f in S.items.items() if f["kind"] == "derived"]
+    inputs = {d: [q for q in order if d in (S.items[q].get("used_by") or [])] for d in dv}
+    want = {d: (sum(ypos[q] for q in inputs[d]) / len(inputs[d]) if inputs[d] else H - 60) for d in dv}
+    placed, cy = {}, 0
+    for d in sorted(dv, key=lambda d: want[d]):
+        cy = max(want[d], cy + 52)
+        placed[d] = cy
+    dvx, dvw, rx, rw = 618, 196, 868, 166
+    body = rows[:]
+    lines = []
+
+    def curve(x1, y1, x2, y2, a, b, cls="ln"):
+        m = (x1 + x2) / 2
+        lines.append(f'<path class="{cls}" data-a="{a}" data-b="{b}" d="M{x1},{y1} C{m},{y1} {m},{y2} {x2},{y2}"/>')
+
+    # receivers: three boxes spread over the height
+    rh = (H - 40) / 3
+    rpos = {}
+    for k, (o, lab) in enumerate(RECV.items()):
+        top = 16 + k * (rh + 4)
+        rpos[o] = (top, rh - 4)
+        n = len(S.outputs[o].get("mappings") or [])
+        aw = S.outputs[o].get("applies_when", "true")
+        body.append(f'<g class="rv" data-r="{o}" tabindex="0"><rect x="{rx}" y="{top}" width="{rw}" height="{rh - 4}" rx="8"/>'
+                    f'<text x="{rx + rw / 2}" y="{top + rh / 2 - 8}" text-anchor="middle" font-size="16" font-weight="700">{esc(lab)}</text>'
+                    f'<text x="{rx + rw / 2}" y="{top + rh / 2 + 12}" text-anchor="middle" font-size="13" class="sub">{n} fields</text>'
+                    f'<text x="{rx + rw / 2}" y="{top + rh / 2 + 30}" text-anchor="middle" font-size="13" class="sub">{"everyone" if str(aw).lower() == "true" else "only if liable"}</text></g>')
+
+    def rend(o, y):
+        top, h = rpos[o]
+        return top + 12 + (y / H) * (h - 24)
+
+    for d, yy in placed.items():
+        body.append(f'<g class="cv" data-c="{d}" tabindex="0"><rect x="{dvx}" y="{yy - 18}" width="{dvw}" height="36" rx="18"/>'
+                    f'<text x="{dvx + dvw / 2}" y="{yy + 5}" text-anchor="middle" font-size="13" font-weight="600">{esc(DERIVED_PLAIN[d])}</text></g>')
+    for q in order:
+        ub = S.items[q].get("used_by") or []
+        for t in ub:
+            if t in placed:
+                curve(566, ypos[q], dvx, placed[t], q, t)
+            elif t in RECV:
+                curve(566, ypos[q], rx, rend(t, ypos[q]), q, t)
+    for d in dv:
+        for t in S.items[d].get("used_by") or []:
+            if t in RECV:
+                curve(dvx + dvw, placed[d], rx, rend(t, placed[d]), d, t)
+    hd = (f'<text x="20" y="10" font-size="12" class="sub" font-weight="700">QUESTIONS, IN ORDER · ASKED WHEN →</text>'
+          f'<text x="{dvx + dvw / 2}" y="10" font-size="12" class="sub" text-anchor="middle" font-weight="700">COMPUTED, NEVER ASKED</text>'
+          f'<text x="{rx + rw / 2}" y="10" font-size="12" class="sub" text-anchor="middle" font-weight="700">WHO NEEDS IT</text>')
+    return svg(1040, H, hd + '<g class="lines">' + "".join(lines) + "</g>" + "".join(body),
+               "Every question in the order it is asked, when it is asked, and lines to the computed values and receivers that use it")
+
+
+def _plain_expr(src):
+    return "everyone" if str(src).strip().lower() == "true" else str(src)
+
+
+def info():
+    out = {}
+    q_ids = [i for i, f in S.items.items() if f["kind"] in ("question", "notice")]
+    for i, f in S.items.items():
+        reads = sorted(expr_names(str(f.get("compute") if f["kind"] == "derived" else f.get("ask_when", "true"))))
+        decides = [PLAIN[q][0] for q in S.ordered(q_ids) if i in expr_names(str(S.items[q].get("ask_when", "true")))]
+        ub = f.get("used_by") or []
+        out[i] = {
+            "title": PLAIN[i][0] if i in PLAIN else DERIVED_PLAIN[i],
+            "full": f.get("label") or "",
+            "kind": {"question": "Question", "notice": "Notice (no answer)", "derived": "Computed, never asked"}[f["kind"]],
+            "when": PLAIN[i][1] if i in PLAIN else None,
+            "expr": str(f.get("ask_when", "true")) if f["kind"] != "derived" else None,
+            "req": str(f.get("required_when", "true")) if f["kind"] == "question" else None,
+            "compute": str(f.get("compute")) if f["kind"] == "derived" else None,
+            "reads": [PLAIN.get(r, (DERIVED_PLAIN.get(r, r),))[0] for r in reads],
+            "decides": decides,
+            "feeds": [DERIVED_PLAIN[t] for t in ub if t in DERIVED_PLAIN],
+            "needs": [RECV[t] for t in ub if t in RECV],
+            "evidence": (f.get("sources") or []) + (f.get("decisions") or []) + (f.get("open_questions") or []),
+            "file": S.paths[i].relative_to(ROOT).as_posix(),
+            "type": f.get("type"),
+            "options": [o.get("label") for o in (f.get("options") or [])],
+        }
+    for o, lab in RECV.items():
+        ins = [PLAIN[q][0] for q in S.ordered(q_ids) if o in (S.items[q].get("used_by") or [])]
+        ins += [DERIVED_PLAIN[d] for d, f in S.items.items() if f["kind"] == "derived" and o in (f.get("used_by") or [])]
+        out[o] = {"title": lab, "kind": "Receiver", "fields": [m["target"] for m in S.outputs[o].get("mappings") or []],
+                  "inputs": ins, "applies": str(S.outputs[o].get("applies_when", "true")),
+                  "file": S.paths["output:" + o].relative_to(ROOT).as_posix()}
+    return out
+
+
+DECISIONS = [
+    ("Ask facts, compute conclusions", "We ask “Swiss? C permit? spouse lives here?” and compute liability. The employee never has to know the tax rule, and the rule lives in one place.", "D-04–D-06, D-11"),
+    ("Ask once, translate per receiver", "One civil-status question feeds the fund (its 4 values) and the calculator (its 2 groups). One address gives residence, country group and HR’s record.", "D-07, D-08"),
+    ("Only ask whom it concerns", "Tax questions only for people liable for source tax; Swiss residents see none of them. Church: one yes/no, never which church.", "D-03, D-13"),
+    ("Order follows dependencies", "Start date first (HR’s first concern); family before citizenship, because the spouse exception needs civil status.", "D-17"),
+    ("Living abroad = always liable", "The HR meeting says so; the calculator still decides the tariff (and for Liechtenstein, whether tax applies at all).", "D-01, D-02"),
+    ("Insurance start is computed", "1st of the month, or the next 1st: fixes Julia’s case (moved to the 15th, insurance on 1 April) by rule, not by HR memory.", "D-11"),
+    ("Hand over answers, not the tariff", "HR enters our answers in the official calculator; we do not re-implement a legal calculation. The crawl proves the answers are always enough.", "D-16"),
+    ("Where the sources are silent, HR gets a task", "Registered partnership, separated, canton for people abroad: no guessing, a visible task and an open question instead.", "D-08, D-15, OQ-01–04"),
+    ("Editable until day 1, changes become tasks", "A changed start date re-computes the insurance start and tells HR exactly what to update.", "D-21"),
+]
+
+PIPE_DECISIONS = [
+    ("Crawl the calculator instead of reading it", "Its logic is observed in all 1,912 states, not guessed by a model; every tariff we cite comes from the real site."),
+    ("Every AI step is followed by a code check", "Quotes must be verbatim, every source unit covered, every claim mapped. AI does judgement, code catches invention and omission."),
+    ("Every line cites its source", "Claims and requirements carry ids (S3:T-44, S2:P-05, S1:leaf:244). When a source changes, the affected requirements are found by search."),
+    ("Agents propose, people decide", "22 product calls were made by a person. What is still open has an interim behaviour, so building is never blocked."),
+    ("Requirements you can execute", "Conditions are written in a small expression language, so the same files drive lint, 27 test persons, 3,000 random persons, the calculator replay and the prototype."),
+    ("Test the tests", "10 injected mistakes must each turn a check red (10/10), and three independent reviewer agents re-read the sources."),
+]
+
+
+def decision_tables():
+    a = "".join(f"<tr><td><b>{esc(t)}</b></td><td>{esc(w)}</td><td class='mono'>{esc(r)}</td></tr>" for t, w, r in DECISIONS)
+    b = "".join(f"<tr><td><b>{esc(t)}</b></td><td>{esc(w)}</td></tr>" for t, w in PIPE_DECISIONS)
+    return (f"<h3>The product: what we ask, and why</h3><div class='tw'><table><thead><tr><th>Decision</th><th>Why</th><th>Ref</th></tr></thead><tbody>{a}</tbody></table></div>"
+            f"<h3>The pipeline: how we make sure it is right</h3><div class='tw'><table><thead><tr><th>Decision</th><th>Why</th></tr></thead><tbody>{b}</tbody></table></div>")
+
+
+INFO = info()
 
 # ------------------------------------------------------------------ page
 CSS = r"""
@@ -429,6 +642,25 @@ th,td{padding:9px 10px;border-bottom:1px solid var(--line);text-align:left;verti
 .tw{overflow-x:auto}.tw table{min-width:820px}
 .who{display:inline-block;white-space:nowrap;border-radius:999px;padding:1px 9px;font-size:12px;font-weight:600;color:var(--panel)}
 .who.code{background:var(--code)}.who.ai{background:var(--ai)}.who.human{background:var(--human)}.who.both{background:linear-gradient(90deg,var(--code),var(--ai))}
+h3{font-size:18px;margin:22px 0 8px}
+.qgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:16px;align-items:start}
+.qgrid .fig svg{min-width:760px}
+#qinfo{position:sticky;top:12px;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-size:14px;max-height:calc(100vh - 24px);overflow:auto}
+#qinfo h4{margin:0 0 2px;font-size:17px}#qinfo .kind{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+#qinfo dl{margin:8px 0 0;display:grid;gap:2px}#qinfo dt{font-weight:700;margin-top:8px;font-size:13px}#qinfo dd{margin:0}
+#qinfo .tagl span{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:0 8px;margin:2px 3px 0 0;font-size:12.5px}
+@media(max-width:980px){.qgrid{grid-template-columns:minmax(0,1fr)}#qinfo{position:static;max-height:none}}
+#qmap .rowbg{fill:transparent}#qmap .qr:hover .rowbg,#qmap .qr.sel .rowbg{fill:var(--litbg)}
+#qmap .tick{fill:var(--mute)}#qmap .c-ch .tick{fill:var(--code)}#qmap .c-tax .tick{fill:var(--human)}#qmap .c-kid .tick{fill:var(--ai)}#qmap .c-fam .tick{fill:var(--ink)}
+#qmap .when{fill:var(--mute)}#qmap .c-ch .when{fill:var(--code)}#qmap .c-tax .when{fill:var(--human)}#qmap .c-kid .when{fill:var(--ai)}
+#qmap .qr,#qmap .cv,#qmap .rv{cursor:pointer;outline:none}
+#qmap .cv rect{fill:var(--panel);stroke:var(--mute);stroke-dasharray:5 4}#qmap .rv rect{fill:var(--panel);stroke:var(--ink);stroke-width:2}
+#qmap .ln{fill:none;stroke:var(--mute);stroke-width:1;opacity:.28}
+#qmap .ln.hl{stroke:var(--lit);stroke-width:2.2;opacity:1}
+#qmap .cv.hl rect,#qmap .rv.hl rect{stroke:var(--lit);stroke-width:2.4;fill:var(--litbg)}
+#qmap .qr.hl .rowbg{fill:var(--litbg)}#qmap .qr.dec .rowbg{fill:transparent;stroke:var(--lit);stroke-width:1.6;stroke-dasharray:4 3}
+#qmap .qr.na{opacity:.28}#qmap .qr.na .when{text-decoration:line-through}
+.mapkey{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;color:var(--mute);margin:6px 0}.mapkey b{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px}
 footer{max-width:1240px;margin:0 auto;padding:20px max(3vw,16px) 50px;color:var(--mute);font-size:13px}
 """
 
@@ -436,6 +668,9 @@ JS = r"""
 const R = ROUTES, fig = document.getElementById("person"), out = document.getElementById("pcard");
 const esc = s => String(s ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function show(id) {
+  document.querySelectorAll(".pick button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
+  if (!id) { PERSON = null; fig.classList.remove("on"); out.innerHTML = ""; document.getElementById("edge").value = ""; paintMap(); if (SEL) infoPanel(SEL);
+    ["t_nl", "t_li", "t_zh"].forEach(t => document.getElementById(t).textContent = ""); return; }
   const r = R.find(x => x.id === id); if (!r) return;
   fig.classList.add("on");
   fig.querySelectorAll("[data-n]").forEach(g => g.classList.toggle("lit", r.lit.includes(g.dataset.n)));
@@ -444,6 +679,7 @@ function show(id) {
   document.getElementById("t_li").textContent = r.liable ? "because: " + r.reason : "";
   document.getElementById("t_zh").textContent = r.liable ? (r.calc || "") : "";
   const tz = fig.querySelector("#insurance_start_date .sub"); if (tz) tz.textContent = r.ins ? "computed: " + r.ins : "computed: 1st of a month";
+  PERSON = id; paintMap(); if (SEL) infoPanel(SEL);
   document.querySelectorAll(".pick button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.id === id)));
   const sel = document.getElementById("edge"); sel.value = R.find(x => x.id === id && !x.src) ? id : "";
   out.innerHTML = `<p class="desc">${esc(r.desc)}</p>
@@ -457,10 +693,54 @@ function show(id) {
    ${r.tasks.length ? `<div class="kv"><div class="k">Tasks for HR</div><ul>${r.tasks.map(t => `<li>${esc(t)}</li>`).join("")}</ul></div>` : ""}
    <details><summary>The ${r.n_q} questions this person sees, in order</summary><ol>${r.asked.map(a => `<li>${esc(a)}</li>`).join("")}</ol></details>`;
 }
+const QM = document.getElementById("qmap"), QI = document.getElementById("qinfo");
+let PERSON = null, SEL = null;
+function paintMap() {
+  const r = PERSON ? R.find(x => x.id === PERSON) : null;
+  QM.querySelectorAll(".qr").forEach(g => g.classList.toggle("na", !!r && !r.asked_ids.includes(g.dataset.q)));
+  QM.querySelectorAll(".hl,.dec,.sel").forEach(g => g.classList.remove("hl", "dec", "sel"));
+  if (!SEL) return;
+  const on = new Set([SEL]), L = [...QM.querySelectorAll(".ln")];
+  const isC = id => !!QM.querySelector(`[data-c="${id}"]`);
+  const mark = l => { l.classList.add("hl"); on.add(l.dataset.a); on.add(l.dataset.b); };
+  if (QM.querySelector(`[data-r="${SEL}"]`)) L.filter(l => l.dataset.b === SEL).forEach(mark);         // receiver: everything that feeds it
+  else {
+    L.filter(l => l.dataset.a === SEL || l.dataset.b === SEL).forEach(mark);                           // direct lines
+    if (!isC(SEL)) L.filter(l => isC(l.dataset.a) && on.has(l.dataset.a) && l.dataset.a !== SEL).forEach(mark); // question -> computed -> receiver
+  }
+  QM.querySelectorAll("[data-q],[data-c],[data-r]").forEach(g => { const id = g.dataset.q || g.dataset.c || g.dataset.r; if (on.has(id)) g.classList.add("hl"); });
+  const sg = QM.querySelector(`[data-q="${SEL}"],[data-c="${SEL}"],[data-r="${SEL}"]`); if (sg) sg.classList.add("sel");
+  const inf = INFO[SEL];
+  (inf.decides || []).forEach(t => QM.querySelectorAll(".qr").forEach(g => { if (INFO[g.dataset.q] && INFO[g.dataset.q].title === t) g.classList.add("dec"); }));
+}
+const tags = a => a && a.length ? `<div class="tagl">${a.map(x => `<span>${esc(x)}</span>`).join("")}</div>` : "–";
+function infoPanel(id) {
+  const i = INFO[id]; if (!i) return;
+  const r = PERSON ? R.find(x => x.id === PERSON) : null;
+  const seen = r && INFO[id].kind.startsWith("Q") ? (r.asked_ids.includes(id) ? "asked" : "not asked") : null;
+  if (i.kind === "Receiver") {
+    QI.innerHTML = `<div class="kind">${i.kind}</div><h4>${esc(i.title)}</h4><dl><dt>Gets data</dt><dd>${i.applies === "true" || i.applies === "True" ? "for everyone" : "only when <code>" + esc(i.applies) + "</code>"}</dd>
+      <dt>Built from</dt><dd>${tags(i.inputs)}</dd><dt>Fields (${i.fields.length})</dt><dd>${tags(i.fields)}</dd><dt>File</dt><dd><code>${esc(i.file)}</code></dd></dl>`;
+    return;
+  }
+  QI.innerHTML = `<div class="kind">${esc(i.kind)}${seen ? ` · for this person: <b>${seen}</b>` : ""}</div><h4>${esc(i.title)}</h4>${i.full && i.full !== i.title ? `<div>“${esc(i.full)}”</div>` : ""}
+   <dl>${i.when ? `<dt>Asked when</dt><dd>${esc(i.when)}<br><code>${esc(i.expr)}</code></dd>` : ""}
+   ${i.compute ? `<dt>Computed as</dt><dd><code>${esc(i.compute)}</code></dd>` : ""}
+   ${i.options && i.options.length ? `<dt>Answers</dt><dd>${tags(i.options)}</dd>` : (i.type ? `<dt>Answer type</dt><dd>${esc(i.type)}</dd>` : "")}
+   <dt>${i.compute ? "Computed from" : "Depends on"}</dt><dd>${tags(i.reads)}</dd>
+   <dt>Feeds (computed)</dt><dd>${tags(i.feeds)}</dd>
+   <dt>Who needs it</dt><dd>${tags(i.needs)}</dd>
+   ${i.decides.length ? `<dt>Decides whether these are asked (dashed outline)</dt><dd>${tags(i.decides)}</dd>` : ""}
+   <dt>Evidence</dt><dd>${tags(i.evidence)}</dd><dt>File</dt><dd><code>${esc(i.file)}</code></dd></dl>`;
+}
+function select(id) { SEL = id; paintMap(); infoPanel(id); }
+QM.addEventListener("click", e => { const g = e.target.closest("[data-q],[data-c],[data-r]"); if (g) select(g.dataset.q || g.dataset.c || g.dataset.r); });
+QM.addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { const g = e.target.closest("[data-q],[data-c],[data-r]"); if (g) { e.preventDefault(); select(g.dataset.q || g.dataset.c || g.dataset.r); } } });
 const pk = document.getElementById("pick");
-pk.addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.id); });
+pk.addEventListener("click", e => { const b = e.target.closest("button"); if (b) show(b.dataset.id || ""); });
 document.getElementById("edge").addEventListener("change", e => e.target.value && show(e.target.value));
 show(DEFAULT);
+select("source_tax_liable");
 """
 
 
@@ -526,7 +806,7 @@ def short(r):
     return n
 
 
-picks = "".join(f'<button type="button" data-id="{esc(r["id"])}" title="{esc(r["desc"])}">{esc(short(r))}</button>' for r in src_people)
+picks = '<button type="button" data-id="">Nobody: show everything</button>' + "".join(f'<button type="button" data-id="{esc(r["id"])}" title="{esc(r["desc"])}">{esc(short(r))}</button>' for r in src_people)
 edge_sel = '<select id="edge" aria-label="Edge cases"><option value="">Edge cases …</option>' + "".join(
     f'<option value="{esc(r["id"])}">{esc(r["desc"])}</option>' for r in edge_people) + "</select>"
 
@@ -557,21 +837,33 @@ page = f"""<!DOCTYPE html>
 </section>
 
 <section>
-<h2>3 · How persons check the requirements</h2>
+<h2>3 · Every question: when it is asked, and who needs it</h2>
+<p>All {n_questions} questions in the order the form asks them. The coloured text says when each one is shown. Lines run to what uses the answer: a computed value or a receiver. <b>Click any question, computed value or receiver</b> to follow its lines and see the rule and the evidence. The person picked above greys out the questions they never see.</p>
+<div class="mapkey"><span><b style="background:var(--mute)"></b>everyone</span><span><b style="background:var(--code)"></b>only some residents of Switzerland</span><span><b style="background:var(--ink)"></b>only married / partnered</span><span><b style="background:var(--human)"></b>only if liable for source tax</span><span><b style="background:var(--ai)"></b>asked per child</span></div>
+<div class="qgrid"><figure style="margin:0"><div class="fig">{qmap().replace('<svg ', '<svg id="qmap" ', 1)}</div></figure><aside id="qinfo"></aside></div>
+</section>
+
+<section>
+<h2>4 · How persons check the requirements</h2>
 <p>The same persons are the test suite. Each one has an expected outcome taken from the sources (Julia’s insurance starts 1 April, Maria pays no source tax, …). The requirements are executed for each person and the outcome is compared.</p>
 <figure><div class="fig">{fig_checks()}</div>
 <figcaption>Expected outcomes come from the sources, not from the requirements, so a wrong rule turns a check red. The calculator replay uses the real Zurich calculator’s logic, recorded by the crawl.</figcaption></figure>
 </section>
 
 <section>
-<h2>4 · When a source changes</h2>
+<h2>5 · When a source changes</h2>
 <figure><div class="fig">{fig_change()}</div>
 <figcaption>Every requirement line cites source units, so a change in a unit points straight at the files that depend on it.</figcaption></figure>
 {change_table()}
 </section>
+<section>
+<h2>6 · Key design decisions, and why</h2>
+{decision_tables()}
+</section>
 <footer>Generated by <code>pipeline/render/build_flow.py</code>. The person routes are computed from <code>requirements/onboarding/</code> with the same engine as the checks.</footer>
 <script>const ROUTES = {json.dumps(ROUTES, ensure_ascii=False)};
 const DEFAULT = "tomas_spouse_exception";
+const INFO = {json.dumps(INFO, ensure_ascii=False)};
 {JS}</script>
 </body></html>
 """
