@@ -1,7 +1,7 @@
 # Video script (about 5 minutes)
 
 What the 5-minute video would show, as a script: what to say, and what is on screen.
-About 720 spoken words, at roughly 145 words a minute.
+About 780 spoken words: 5 minutes at a brisk pace (about 155 words a minute).
 
 Live pages used on screen:
 - Pipeline and question map: https://selcuk1999.github.io/lonio-onboarding-requirements/docs/pipeline-flow.html
