@@ -870,3 +870,201 @@ const INFO = {json.dumps(INFO, ensure_ascii=False)};
 out = ROOT / "docs" / "pipeline-flow.html"
 out.write_text(page)
 print(f"flow: {len(ROUTES)} person routes -> {out.relative_to(ROOT)} ({out.stat().st_size // 1024} KB)")
+
+
+# ------------------------------------------------------------------ docs/PIPELINE.md: the same story for GitHub (Mermaid + tables)
+MERMAID_PIPELINE = r'''```mermaid
+flowchart TB
+  S1["<b>S1</b> Zurich source-tax calculator<br/>live website"]:::src
+  S2["<b>S2</b> Pension fund portal<br/>7 screenshots"]:::src
+  S3["<b>S3</b> HR meeting<br/>PDF transcript"]:::src
+  S1 & S2 & S3 --> P0
+  P0["<b>0 · Ingest</b> · code + vision agent<br/>crawl every calculator state, number the meeting turns,<br/>transcribe the screenshots verbatim"]:::code
+  P0 -->|writes| O0[/"<b>sources/S1–S3</b>: every unit has an id<br/>✓ snapshot.meta fingerprints"/]:::art
+  O0 -->|read by| P1["<b>1 · Extract</b> · 3 AI agents, one per source<br/>atomic claims with a verbatim quote and who needs it"]:::ai
+  P1 -->|writes| O1[/"<b>work/01-claims</b>: 197 claims<br/>✓ check_claims.py: quotes verbatim, 100% of units covered"/]:::art
+  O1 -->|read by| P2["<b>2 · Reconcile</b> · 1 AI agent<br/>one 'ask once' data model, conflicts, gaps, proposals"]:::ai
+  P2 -->|writes| O2[/"<b>work/02-model</b><br/>✓ check_model.py: 197 / 197 claims accounted for"/]:::art
+  O2 -->|read by| P3["<b>3 · Decide</b> · human<br/>product calls the sources leave open"]:::human
+  P3 -->|writes| O3[/"<b>decisions.md</b>: 22 decisions, 13 open questions<br/>✓ every proposal decided or an open question"/]:::art
+  O3 -->|read by| P4["<b>4 · Generate</b> · 1 AI agent<br/>one file per question, steps, hand-over mappings, test persons"]:::ai
+  P4 -->|writes| O4[/"<b>requirements/onboarding</b><br/>✓ lint.py + run_checks.py"/]:::art
+  O4 -->|read by| P5["<b>5 · Verify</b> · code + 3 AI reviewers<br/>run the requirements on persons; review evidence, buildability, privacy"]:::both
+  P5 -->|writes| O5[/"<b>reports/</b><br/>✓ 0 unsupported · 0 blocking · 0 over-asked"/]:::art
+  P5 -. "findings: writer fixes, rerun" .-> P4
+  P5 -. "changes what we ask? the human decides" .-> P3
+  classDef src fill:#ece7de,stroke:#8a8275,color:#171512
+  classDef art fill:#f7f4ee,stroke:#171512,color:#171512
+  classDef code fill:#e6efff,stroke:#2459a8,stroke-width:2px,color:#171512
+  classDef ai fill:#f1e8ff,stroke:#7840b5,stroke-width:2px,color:#171512
+  classDef human fill:#ffeadf,stroke:#b9481d,stroke-width:2px,color:#171512
+  classDef both fill:#eee9ff,stroke:#2459a8,stroke-width:2px,stroke-dasharray:6 3,color:#171512
+```'''
+
+MERMAID_PERSON = r'''```mermaid
+flowchart TB
+  A["<b>1 Start date</b><br/>first working day → insurance start computed (a 1st)"] --> B["<b>2 About you</b><br/>first name, last name, date of birth"]
+  B --> C["<b>3 Home address</b><br/>street, number, postcode, town, country<br/>+ canton, only if the country is Switzerland"]
+  C --> D["<b>4 Family</b><br/>civil status<br/>+ spouse's date of birth, only if married or registered partnership"]
+  D --> L{"Lives in<br/>Switzerland?<br/><i>computed</i>"}
+  L -- no --> LIAB
+  L -- yes --> SW{"<b>5</b> Swiss<br/>citizen?"}
+  SW -- yes --> NOT
+  SW -- no --> CP{"C permit?"}
+  CP -- yes --> NOT
+  CP -- no --> MA{"Married or<br/>partnered?<br/><i>computed</i>"}
+  MA -- no --> LIAB
+  MA -- yes --> SL{"Spouse lives in<br/>Switzerland?"}
+  SL -- no --> LIAB
+  SL -- yes --> SS{"Spouse<br/>Swiss?"}
+  SS -- yes --> NOT
+  SS -- no --> SC{"Spouse has<br/>C permit?"}
+  SC -- yes --> NOT
+  SC -- no --> LIAB
+  LIAB(["<b>LIABLE</b> for source tax"]):::liab --> T["<b>6 Source tax</b><br/>church member? · spouse has income? (if married)<br/>children: 2–9 questions per child<br/>Germany: daily return, certificate, &gt;60 days · Liechtenstein: daily return, &gt;45 days"]
+  NOT(["<b>NOT LIABLE</b>: step 6 skipped"]):::notl --> F
+  T --> F["<b>7 Summary and confirm</b><br/>+ notice 'bring your permit' if not Swiss or living abroad"]
+  F --> PF[["Pension fund<br/>name, date of birth, canton, insurance start, civil status, spouse's date of birth"]]:::out
+  F --> HR[["HR record + tasks<br/>address, start date, liable + reason, follow-ups"]]:::out
+  F -->|only if liable| ZH[["Zurich calculator<br/>HR enters our answers → tariff"]]:::out
+  class A,B,C,D,T,F step
+  class L,SW,CP,MA,SL,SS,SC dec
+  classDef step fill:#ffffff,stroke:#171512,stroke-width:1.5px,color:#171512
+  classDef dec fill:#ffffff,stroke:#625c54,stroke-width:1.5px,color:#171512
+  classDef liab fill:#ffeadf,stroke:#b9481d,stroke-width:2px,color:#171512
+  classDef notl fill:#e6efff,stroke:#2459a8,stroke-width:2px,color:#171512
+  classDef out fill:#dff4ec,stroke:#0b7a5a,stroke-width:2px,color:#171512
+```'''
+
+MERMAID_CHECKS = r'''```mermaid
+flowchart LR
+  P["<b>27 test persons</b><br/>10 from the sources, 17 edge cases<br/>expected outcome taken from the sources"] --> SIM
+  R["<b>3,000 random persons</b><br/>random answers to every question shown"] --> SIM
+  SIM["<b>Form simulation</b><br/>runs the conditions in requirements/<br/>(same logic as the prototype)"] --> C1["expected values, asked / not asked<br/>✓ 27 / 27"]
+  SIM --> C2["hand-overs complete, insurance start a 1st<br/>✓ 0 problems"]
+  SIM --> C3["calculator replay on the crawled calculator<br/>✓ every liable person reaches a result"]
+  M["<b>Testing the tests</b><br/>10 injected mistakes"] -->|each must turn a check red ✓ 10 / 10| SIM
+  classDef default fill:#ffffff,stroke:#171512,color:#171512
+```'''
+
+MERMAID_CHANGE = r'''```mermaid
+flowchart LR
+  A["<b>Detect</b><br/>re-crawl / new file<br/>snapshot.meta differs"] --> B["<b>Localise</b><br/>changed units → claims and<br/>requirement files citing them"]
+  B --> C["<b>Rerun</b><br/>only affected stages:<br/>extract → reconcile → generate"]:::ai
+  C --> D["<b>Decide</b><br/>changes what we ask?<br/>the human decides"]:::human
+  D --> E["<b>Re-prove</b><br/>same gates: lint, test persons,<br/>replay, fuzz"]
+  E --> F["<b>Hand over</b><br/>git diff requirements/<br/>= the change for engineering"]
+  classDef default fill:#ffffff,stroke:#171512,color:#171512
+  classDef ai fill:#f1e8ff,stroke:#7840b5,stroke-width:2px,color:#171512
+  classDef human fill:#ffeadf,stroke:#b9481d,stroke-width:2px,color:#171512
+```'''
+
+
+def md_tables():
+    order = S.ordered([i for i, f in S.items.items() if f["kind"] in ("question", "notice")])
+    titles = {st["id"]: st.get("title", st["id"]) for st in S.process.get("steps", [])}
+    dv = {i for i, f in S.items.items() if f["kind"] == "derived"}
+
+    def receivers(i, seen=None):
+        out = []
+        for t in S.items[i].get("used_by") or []:
+            if t in RECV:
+                out.append(RECV[t])
+            elif t in dv:
+                out += [r for r in receivers(t) if r not in out]
+        return out
+
+    q = ["| # | Step | Question | Asked when | Feeds (computed) | Who needs it |", "|---|---|---|---|---|---|"]
+    n = 0
+    for i in order:
+        n += 1
+        lab, when, cat = PLAIN[i]
+        feeds = ", ".join(DERIVED_PLAIN[t] for t in S.items[i].get("used_by") or [] if t in dv) or "–"
+        q.append(f"| {n} | {titles.get(S.items[i].get('step'), '')} | {'↳ ' if S.items[i].get('parent_list') else ''}"
+                 f"[{lab}](../{S.paths[i].relative_to(ROOT).as_posix()}) | {when} | {feeds} | {', '.join(receivers(i)) or '–'} |")
+    d = ["| Computed value | Computed from | Who needs it |", "|---|---|---|"]
+    for i in S.ordered(sorted(dv)):
+        ins = [PLAIN[x][0] for x in order if i in (S.items[x].get("used_by") or [])]
+        ins += [DERIVED_PLAIN[x] for x in sorted(dv) if i in (S.items[x].get("used_by") or [])]
+        d.append(f"| [{DERIVED_PLAIN[i]}](../{S.paths[i].relative_to(ROOT).as_posix()}) | {', '.join(ins) or 'constant'} | "
+                 f"{', '.join(RECV[t] for t in S.items[i].get('used_by') or [] if t in RECV) or '–'} |")
+    return "\n".join(q), "\n".join(d)
+
+
+qt, dt = md_tables()
+md = f"""# How the pipeline works, in pictures
+
+<!-- generated by pipeline/render/build_flow.py (make flow); do not edit by hand -->
+
+The interactive version of this page (click a person and their route lights up; click a question and follow its lines)
+is [`docs/pipeline-flow.html`](pipeline-flow.html): download it and open it in a browser.
+
+**Legend:** blue = code (deterministic, no judgement) · violet = AI agent (reading, writing) · orange = human (decisions)
+· ✓ = gate: code that must pass before the next stage starts.
+
+## 1. The pipeline: what does what, based on what
+
+Each stage reads only the previous stage's output and writes one output. A gate checks that output before the next stage
+may start. Dotted arrows are the review loop: findings go back to the writer; anything that changes what we ask goes back to the human.
+
+{MERMAID_PIPELINE}
+
+![The pipeline](img/pipeline.png)
+
+## 2. How one person goes through the form
+
+Seven steps. Steps 5 and 6 are conditional: step 5 decides whether the person pays source tax (D-01, D-10, S3:T-44),
+and only liable people see step 6 and are run through the Zurich calculator.
+
+{MERMAID_PERSON}
+
+The interactive page shows the route of each test person, computed by running the requirements on their answers, for
+example Tomás (Brazilian, B permit, Swiss wife: not liable):
+
+![Tomás's route through the form](img/person-route.png)
+
+## 3. Every question: when it is asked, and who needs it
+
+Generated from `requirements/onboarding/`. "Who needs it" includes receivers reached through a computed value
+(e.g. Country → *Lives in Switzerland* → Zurich calculator).
+
+{qt}
+
+**Computed values** (never asked):
+
+{dt}
+
+![Question map](img/question-map.png)
+
+## 4. How persons check the requirements
+
+The persons are the test suite. Their expected outcomes come from the sources, not from the requirements, so a wrong
+rule turns a check red.
+
+{MERMAID_CHECKS}
+
+## 5. When a source changes
+
+Every requirement line cites source units, so a change in a unit points straight at the files that depend on it.
+
+{MERMAID_CHANGE}
+
+| What changes | How we notice | Which check turns red | How it becomes correct again |
+|---|---|---|---|
+""" + "\n".join("| " + " | ".join(c.replace("<code>", "`").replace("</code>", "`") for c in row) + " |" for row in CHANGES) + """
+
+## 6. Key design decisions, and why
+
+**The product: what we ask**
+
+| Decision | Why | Ref |
+|---|---|---|
+""" + "\n".join(f"| **{t}** | {w} | {r} |" for t, w, r in DECISIONS) + """
+
+**The pipeline: how we make sure it is right**
+
+| Decision | Why |
+|---|---|
+""" + "\n".join(f"| **{t}** | {w} |" for t, w in PIPE_DECISIONS) + "\n"
+(ROOT / "docs" / "PIPELINE.md").write_text(md)
+print("docs/PIPELINE.md written")

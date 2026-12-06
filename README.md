@@ -10,8 +10,8 @@ build from **without asking a single question**. Every line carries proof.
   the sources, change answers, and watch which questions appear and what the pension fund, the Zurich calculator
   (live tariff from the crawl) and HR would receive. `make prototype` rebuilds it and checks in a browser that it agrees
   with the scenario checks (27/27).
-- **See it as a picture:** [`docs/pipeline-flow.html`](docs/pipeline-flow.html): the pipeline (what does what, based on what),
-  and the route each person takes through the form, computed from the requirements (`make flow`).
+- **See it as pictures:** [`docs/PIPELINE.md`](docs/PIPELINE.md) (diagrams on GitHub), and the interactive
+  [`docs/pipeline-flow.html`](docs/pipeline-flow.html) (download and open; click a person to light up their route). `make flow` regenerates both.
 - **Its limits:** [`LIMITATIONS.md`](LIMITATIONS.md)
 - **How to run it:** [`CLAUDE.md`](CLAUDE.md), `/run-pipeline`, `/source-changed`, `Makefile`
 
@@ -32,16 +32,36 @@ History of the review rounds, and how the pipeline's own checks got stronger: [`
 
 ## The idea in one picture
 
-```
- S1 Zürich calculator (live) ─┐   0 INGEST        1 EXTRACT         2 RECONCILE       3 DECIDE       4 GENERATE          5 VERIFY
- S2 Pension portal (7 PNG)  ──┼─▶ citable units ─▶ atomic claims  ─▶ one data model ─▶ human calls ─▶ requirements pkg ─▶ 3 reviewers
- S3 HR meeting (PDF)        ──┘   (scripts +       (1 agent per      (conflicts,       (decisions     (writer agent,       + executable
-                                   1 vision agent)   source)           gaps, proposals)   with reasons)  fixed format)        checks
-                                   │                 │                 │                                  │                    │
-                                   snapshot.meta     check_claims.py   check_model.py                     lint.py              reports/
-                                   (change detect)   quotes verbatim,  every claim                        run_checks.py        evidence / cold-build
-                                                     100% coverage     accounted for                      scenarios, fuzz,     / privacy
-                                                                                                          calculator replay
+Blue = code (no judgement) · violet = AI agent · orange = human · ✓ = gate that must pass before the next stage.
+**More pictures** (how a person goes through the form, every question with when it is asked and who needs it, how the
+test persons check it, what happens when a source changes, key design decisions): [`docs/PIPELINE.md`](docs/PIPELINE.md).
+
+```mermaid
+flowchart TB
+  S1["<b>S1</b> Zurich source-tax calculator<br/>live website"]:::src
+  S2["<b>S2</b> Pension fund portal<br/>7 screenshots"]:::src
+  S3["<b>S3</b> HR meeting<br/>PDF transcript"]:::src
+  S1 & S2 & S3 --> P0
+  P0["<b>0 · Ingest</b> · code + vision agent<br/>crawl every calculator state, number the meeting turns,<br/>transcribe the screenshots verbatim"]:::code
+  P0 -->|writes| O0[/"<b>sources/S1–S3</b>: every unit has an id<br/>✓ snapshot.meta fingerprints"/]:::art
+  O0 -->|read by| P1["<b>1 · Extract</b> · 3 AI agents, one per source<br/>atomic claims with a verbatim quote and who needs it"]:::ai
+  P1 -->|writes| O1[/"<b>work/01-claims</b>: 197 claims<br/>✓ check_claims.py: quotes verbatim, 100% of units covered"/]:::art
+  O1 -->|read by| P2["<b>2 · Reconcile</b> · 1 AI agent<br/>one 'ask once' data model, conflicts, gaps, proposals"]:::ai
+  P2 -->|writes| O2[/"<b>work/02-model</b><br/>✓ check_model.py: 197 / 197 claims accounted for"/]:::art
+  O2 -->|read by| P3["<b>3 · Decide</b> · human<br/>product calls the sources leave open"]:::human
+  P3 -->|writes| O3[/"<b>decisions.md</b>: 22 decisions, 13 open questions<br/>✓ every proposal decided or an open question"/]:::art
+  O3 -->|read by| P4["<b>4 · Generate</b> · 1 AI agent<br/>one file per question, steps, hand-over mappings, test persons"]:::ai
+  P4 -->|writes| O4[/"<b>requirements/onboarding</b><br/>✓ lint.py + run_checks.py"/]:::art
+  O4 -->|read by| P5["<b>5 · Verify</b> · code + 3 AI reviewers<br/>run the requirements on persons; review evidence, buildability, privacy"]:::both
+  P5 -->|writes| O5[/"<b>reports/</b><br/>✓ 0 unsupported · 0 blocking · 0 over-asked"/]:::art
+  P5 -. "findings: writer fixes, rerun" .-> P4
+  P5 -. "changes what we ask? the human decides" .-> P3
+  classDef src fill:#ece7de,stroke:#8a8275,color:#171512
+  classDef art fill:#f7f4ee,stroke:#171512,color:#171512
+  classDef code fill:#e6efff,stroke:#2459a8,stroke-width:2px,color:#171512
+  classDef ai fill:#f1e8ff,stroke:#7840b5,stroke-width:2px,color:#171512
+  classDef human fill:#ffeadf,stroke:#b9481d,stroke-width:2px,color:#171512
+  classDef both fill:#eee9ff,stroke:#2459a8,stroke-width:2px,stroke-dasharray:6 3,color:#171512
 ```
 
 Two kinds of work, deliberately separated:
