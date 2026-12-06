@@ -4,14 +4,18 @@ A pipeline of AI agents and deterministic checks that turns raw sources (a live 
 portal screenshots, a meeting transcript) into requirements that an engineering agent can
 build from **without asking a single question**. Every line carries proof.
 
+**Live, in the browser (no install):**
+- ▶ **[Clickable prototype](https://selcuk1999.github.io/lonio-onboarding-requirements/prototype/)**: the onboarding form **generated from the requirements**. Load a person
+  from the sources, change answers, and watch which questions appear and what the pension fund, the Zurich calculator
+  (live tariff from the crawl) and HR would receive. "Run all 27 scenarios" checks every test person in the page.
+- ▶ **[How the pipeline works](https://selcuk1999.github.io/lonio-onboarding-requirements/docs/pipeline-flow.html)**: the pipeline as a diagram, each person's route through
+  the form (click a person), and a map of every question with when it is asked and who needs it (click a question).
+
+**In this repository:**
 - **The result:** [`requirements/onboarding/`](requirements/onboarding/README.md). Start there.
-- **Try it:** open [`prototype/index.html`](prototype/index.html) in a browser. It is a clickable form **generated from the
-  requirements** (every condition, computed value and mapping is compiled from the requirement files). Load a person from
-  the sources, change answers, and watch which questions appear and what the pension fund, the Zurich calculator
-  (live tariff from the crawl) and HR would receive. `make prototype` rebuilds it and checks in a browser that it agrees
-  with the scenario checks (27/27).
-- **See it as pictures:** [`docs/PIPELINE.md`](docs/PIPELINE.md) (diagrams on GitHub), and the interactive
-  [`docs/pipeline-flow.html`](docs/pipeline-flow.html) (download and open; click a person to light up their route). `make flow` regenerates both.
+- **Pictures on GitHub:** [`docs/PIPELINE.md`](docs/PIPELINE.md): diagrams, the question table, key design decisions.
+- **Sources of the two pages:** [`prototype/index.html`](prototype/index.html) and [`docs/pipeline-flow.html`](docs/pipeline-flow.html),
+  generated from the requirements (`make prototype` also checks 27/27 in a browser; `make flow`).
 - **Its limits:** [`LIMITATIONS.md`](LIMITATIONS.md)
 - **How to run it:** [`CLAUDE.md`](CLAUDE.md), `/run-pipeline`, `/source-changed`, `Makefile`
 
