@@ -17,6 +17,7 @@ build from **without asking a single question**. Every line carries proof.
 - **Sources of the two pages:** [`prototype/index.html`](prototype/index.html) and [`docs/pipeline-flow.html`](docs/pipeline-flow.html),
   generated from the requirements (`make prototype` also checks 27/27 in a browser; `make flow`).
 - **Its limits:** [`LIMITATIONS.md`](LIMITATIONS.md)
+- **Walkthrough (video script):** [`docs/video-script.md`](docs/video-script.md): the pipeline, and what happens when a source changes.
 - **How to run it:** [`CLAUDE.md`](CLAUDE.md), `/run-pipeline`, `/source-changed`, `Makefile`
 
 ## Results at a glance
